@@ -48,6 +48,8 @@ export interface Caixa extends Configuracao {
    * de meta; a meta que manda dinheiro para ela conta o saldo dela como guardado (`naContaCentavos`).
    */
   investimento?: boolean
+  /** Só no cartão: faturas já pagas, pela data de fechamento (a lista "A pagar"). */
+  faturasPagas?: DataISO[]
 }
 
 export const NOME_CONTA_PRINCIPAL = 'Conta principal'

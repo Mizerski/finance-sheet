@@ -1,3 +1,4 @@
+import { CampoLembrarDePagar } from '@/features/a-pagar/CampoLembrarDePagar'
 import { ControleSegmentado } from '@/shared/components/ControleSegmentado'
 import { EscolhaGrande } from '@/shared/components/EscolhaGrande'
 import { MaisDetalhes } from '@/shared/components/MaisDetalhes'
@@ -117,6 +118,8 @@ export function PassoQuando({ rotuloId, rascunho, erros, hoje, alterar, onRecorr
       {recorrente && (
         <CampoDuracao id="passo" rascunho={r} erros={erros} hoje={hoje} alterar={alterar} onInicio={onInicio} />
       )}
+
+      <CampoLembrarDePagar id="passo-lembrar" rascunho={r} alterar={alterar} />
 
       <MaisDetalhes rotulo="Mais opções" rotuloAberto="Esconder opções" className="border-t-2 border-contorno pt-3">
         {!transferencia && (

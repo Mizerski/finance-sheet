@@ -1,3 +1,4 @@
+import { jaEsta, type RefContaAPagar } from '@/features/a-pagar/model/conta-a-pagar'
 import { ehCartao, ehInvestimento, type Caixa } from '@/features/caixas/model/caixa'
 import type { MetaEconomia } from '@/features/economias/model/meta'
 import { descreverRecorrencia, ROTULO_NATUREZA, ROTULO_TIPO } from '@/features/lancamentos/constants/textos'
@@ -269,6 +270,15 @@ function mudancasDoLancamento(antes: Lancamento, depois: Lancamento, dados: Dado
       rotulo: 'Começa em',
       antes: antes.inicio ? formatarData(antes.inicio) : 'Desde sempre',
       depois: depois.inicio ? formatarData(depois.inicio) : 'Desde sempre',
+    })
+  }
+  if (!!antes.lembrarDesde !== !!depois.lembrarDesde) {
+    mudancas.push({
+      frase: depois.lembrarDesde ? `Pôs ${nome} na lista A pagar` : `Tirou ${nome} da lista A pagar`,
+      curto: 'lembrar de pagar',
+      rotulo: 'Lembrar de pagar',
+      antes: antes.lembrarDesde ? 'Sim' : 'Não',
+      depois: depois.lembrarDesde ? 'Sim' : 'Não',
     })
   }
   if (antes.fim !== depois.fim) {
@@ -709,6 +719,36 @@ function nomesNaFrase(texto: string, antes: DadosFinancas, acao: AcaoFinancas): 
     .sort((a, b) => b.length - a.length)
 }
 
+/** "Marcou Aluguel de 05/11 como pago", "Desmarcou a fatura do cartão Nubank de 10/12". */
+function descreverPagamento(ref: RefContaAPagar, pago: boolean, dados: DadosFinancas): DescricaoAtividade | null {
+  const verbo = pago ? 'Marcou' : 'Desmarcou'
+  if (ref.origem === 'lancamento') {
+    const l = dados.lancamentos.find((x) => x.id === ref.lancamentoId)
+    if (!l || jaEsta(l.pagos, ref.data, pago)) return null
+    const valor = valorNoDia(l, ref.data)
+    return {
+      tipo: 'lancamento',
+      texto: `${verbo} ${l.descricao} de ${dataCurta(ref.data)} como pago${pago ? '' : ' (volta para A pagar)'}`,
+      tom: tomDoTipo(l.tipo),
+      caixaId: l.caixaId,
+      detalhe: {
+        topo: { rotulo: 'Valor', valorCentavos: valor, sinal: '−' },
+        partes: [{ titulo: 'A pagar', linhas: [{ rotulo: 'Vez de', valor: formatarData(ref.data) }, { rotulo: 'Pago', valor: pago ? 'Sim' : 'Não', antes: pago ? 'Não' : 'Sim' }] }],
+      },
+    }
+  }
+  const cartao = dados.caixas.find((c) => c.id === ref.cartaoId)
+  if (!cartao || jaEsta(cartao.faturasPagas, ref.fechamento, pago)) return null
+  return {
+    tipo: 'caixa',
+    texto: `${verbo} a fatura do cartão ${cartao.nome} que fechou em ${dataCurta(ref.fechamento)} como paga`,
+    caixaId: cartao.id,
+    detalhe: {
+      partes: [{ titulo: 'A pagar', linhas: [{ rotulo: 'Fechou em', valor: formatarData(ref.fechamento) }, { rotulo: 'Paga', valor: pago ? 'Sim' : 'Não', antes: pago ? 'Não' : 'Sim' }] }],
+    },
+  }
+}
+
 /**
  * Frase do que a pessoa fez com uma ação do reducer, com o extrato (o que foi lançado, o que mudou) e os nomes citados,
  * comparando com os dados de antes; null se a ação não muda dados (carregar, ocultar saldos, limpar o histórico) ou não
@@ -765,6 +805,8 @@ function descreverSemNomes(antes: DadosFinancas, acao: AcaoFinancas): DescricaoA
       return descreverCadastro(acao.pasta, antes.pastas, 'pasta')
     case 'pasta/excluir':
       return descreverExclusaoDeCadastro('pastaId', antes.pastas.find((p) => p.id === acao.id), 'pasta', antes)
+    case 'pagamento/marcar':
+      return descreverPagamento(acao.ref, acao.pago, antes)
     case 'dados/importar': {
       const d = acao.dados
       const linhas = [

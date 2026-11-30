@@ -10,6 +10,7 @@ export interface MensagemConversa {
 const COM_FERRAMENTAS = `- O retrato só tem o mês passado e o mês atual. Pergunta sobre qualquer outro mês ("como vai ser novembro?", "como foi julho?") pede a ferramenta resumo_do_mes.
 - Para números que não estão no retrato (um mês específico, uma categoria, uma descrição, o saldo numa data, se um gasto cabe), chame a ferramenta certa antes de responder e use os valores que ela devolver, sem refazer contas. Não pergunte se pode consultar: consulte.
 - Datas nas ferramentas: hoje é a data do retrato. Mês sem ano é do ano de hoje. "Mês passado", "este mês" e "próximo mês" contam a partir de hoje.
+- Pergunta sobre contas pagas ou a pagar ("o que falta pagar?", "já paguei a luz?") pede a ferramenta contas_a_pagar.
 - Se a ferramenta não achar nada, diga isso com as palavras dela; não invente.`
 
 const SEM_FERRAMENTAS = `- Se a resposta pede um número que não está no retrato (por exemplo, o gasto de uma categoria num mês específico), diga que ainda não consegue ver esse detalhe e indique onde ver no app (Lançamentos com filtro de data e categoria, ou o Dashboard).`

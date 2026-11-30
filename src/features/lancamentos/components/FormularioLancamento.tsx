@@ -33,6 +33,7 @@ import { COR_ATIVA_TIPO } from '../constants/cores'
 import type { Lancamento, TipoLancamento, TipoMovimento } from '../model/lancamento'
 import { ROTULO_NATUREZA, ROTULO_TIPO } from '../constants/textos'
 import { NENHUMA, NOVA } from '../constants/selecao'
+import { CampoLembrarDePagar } from '@/features/a-pagar/CampoLembrarDePagar'
 import { CampoPasta } from './CampoPasta'
 import { SugestaoConhecido } from './SugestaoConhecido'
 import { CampoDuracao } from './CampoDuracao'
@@ -328,6 +329,8 @@ export function FormularioLancamento({ lancamento, dataInicial, rascunhoInicial,
       )}
 
       <CampoPasta id="lanc-pasta" valor={rascunho.pastaId} onChange={(id) => alterar('pastaId', id)} />
+
+      <CampoLembrarDePagar id="lanc-lembrar" rascunho={rascunho} alterar={alterar} />
 
       <Field>
         <FieldLabel htmlFor="lanc-recorrencia">Recorrência</FieldLabel>

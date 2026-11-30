@@ -21,6 +21,7 @@ import { analisarRisco, capacidadePorNivel, NIVEL, percentualDoMes } from '@/fea
 import type { Tag } from '@/features/tags/model/tag'
 import { deDataISO, formatarData, formatarMesAno, nomeDoDiaDaSemana, somarDias, type DataISO } from '@/shared/lib/datas'
 import { formatarBRL } from '@/shared/lib/dinheiro'
+import { listaAPagar, textoAPagar } from './a-pagar'
 import { idsDeAjuste, somar, type Somas } from './somas'
 import { resumirCartao, type ResumoCartao } from '@/features/caixas/utils/cartao'
 
@@ -46,6 +47,7 @@ const MAX_CATEGORIAS = 8
 const MAX_FIXAS = 10
 const MAX_GRANDES = 5
 const MAX_ENTRADAS = 6
+const MAX_A_PAGAR = 6
 const MAX_VARIAVEIS = 6
 
 const brl = formatarBRL
@@ -303,6 +305,10 @@ export function montarRetrato(e: EntradaRetrato): string {
         : '- Ainda não há meta de reserva (meta com "reserva" no nome).',
     ].join('\n'),
   )
+
+  const aPagar = textoAPagar(listaAPagar(e), MAX_A_PAGAR)
+  if (aPagar) partes.push(`## A pagar (contas que a pessoa confere como pagas; marcar não muda o saldo)
+${aPagar}`)
 
   const grandes = gastosGrandes(dias, lancamentosNoTotal, hoje)
   if (grandes.itens.length) {

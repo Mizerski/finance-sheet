@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowLeftRight, CalendarDays, Pencil, PiggyBank, Plus, Trash2, Undo2 } from '@/shared/ui/icones'
+import { pagamentoDaVez } from '@/features/a-pagar/model/conta-a-pagar'
 import { useVisao } from '@/features/caixas/hooks/useVisao'
 import { CATEGORIA_DESCONHECIDA, type Categoria } from '@/features/categorias/model/categoria'
 import type { Aporte } from '@/features/economias/utils/aportes'
@@ -15,6 +16,7 @@ import { BOTAO, VALOR_SALDO } from '@/shared/lib/estilos'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
+import { Checkbox } from '@/shared/ui/checkbox'
 import { PopoverDescription, PopoverHeader, PopoverTitle } from '@/shared/ui/popover'
 import { useFinancas } from '@/store/context/financas-context'
 
@@ -45,6 +47,8 @@ interface DetalheDiaProps {
  */
 export function DetalheDia({ dia, categorias, onEditar, onExcluir, onMudarDia, onAdicionar, nivel = null }: DetalheDiaProps) {
   const { lancamentos } = useVisao()
+  const { estado, dispatch } = useFinancas()
+  const caixas = new Map(estado.caixas.map((c) => [c.id, c]))
   const porId = new Map(lancamentos.map((l) => [l.id, l]))
   const calendario = diaDoCalendario(deDataISO(dia.data))
   const pulados = lancamentos.filter((l) => l.excecoes?.[dia.data] === 0 && ocorreEm(l, calendario))
@@ -75,20 +79,40 @@ export function DetalheDia({ dia, categorias, onEditar, onExcluir, onMudarDia, o
             quantidade > 3 && 'min-h-24 border-y border-border',
           )}
         >
-          {dia.ocorrencias.map((o) => (
-            <ItemOcorrencia
-              key={`${o.lancamentoId}-${o.movidaDe ?? ''}`}
-              ocorrencia={o}
-              categoria={categorias.get(o.categoriaId) ?? CATEGORIA_DESCONHECIDA}
-              normal={normalDoDia(porId.get(o.lancamentoId), o.movidaDe ?? dia.data)}
-              onEditar={() => onEditar(o.lancamentoId)}
-              onExcluir={() => onExcluir(o.lancamentoId)}
-              onMudarDia={() => onMudarDia({ lancamentoId: o.lancamentoId, de: o.movidaDe })}
-            />
-          ))}
+          {dia.ocorrencias.map((o) => {
+            const l = porId.get(o.lancamentoId)
+            const data = o.movidaDe ?? dia.data
+            const pagamento = pagamentoDaVez(l, data, l && caixas.get(l.caixaId))
+            return (
+              <ItemOcorrencia
+                key={`${o.lancamentoId}-${o.movidaDe ?? ''}`}
+                ocorrencia={o}
+                pagamento={
+                  pagamento && {
+                    ...pagamento,
+                    onMarcar: (pago) =>
+                      dispatch({ tipo: 'pagamento/marcar', ref: { origem: 'lancamento', lancamentoId: o.lancamentoId, data }, pago }),
+                  }
+                }
+                categoria={categorias.get(o.categoriaId) ?? CATEGORIA_DESCONHECIDA}
+                normal={normalDoDia(l, data)}
+                onEditar={() => onEditar(o.lancamentoId)}
+                onExcluir={() => onExcluir(o.lancamentoId)}
+                onMudarDia={() => onMudarDia({ lancamentoId: o.lancamentoId, de: o.movidaDe })}
+              />
+            )
+          })}
           {dia.transferencias.map((m) =>
             m.fatura ? (
-              <ItemFatura key={m.lancamentoId} movimento={m} />
+              <ItemFatura
+                key={m.lancamentoId}
+                movimento={m}
+                pago={m.sentido === 'saida' ? !!caixas.get(m.fatura.cartaoId)?.faturasPagas?.includes(m.fatura.fechamento) : undefined}
+                onMarcar={(pago) =>
+                  m.fatura &&
+                  dispatch({ tipo: 'pagamento/marcar', ref: { origem: 'fatura', cartaoId: m.fatura.cartaoId, fechamento: m.fatura.fechamento }, pago })
+                }
+              />
             ) : m.metaId ? (
               <ItemMetaDeOutraConta key={`${m.metaId}-${m.sentido}`} movimento={m} />
             ) : (
@@ -351,7 +375,16 @@ function ItemTransferencia({
  * Pagamento da fatura de um cartão, que o app cria sozinho no vencimento: sai da conta pagadora e entra no cartão.
  * Não é um lançamento, então não se edita nem se exclui aqui (o valor vem das compras do cartão).
  */
-function ItemFatura({ movimento: m }: { movimento: MovimentoTransferencia }) {
+function ItemFatura({
+  movimento: m,
+  pago,
+  onMarcar,
+}: {
+  movimento: MovimentoTransferencia
+  /** Só do lado da conta que paga: se a fatura já tem o check da lista "A pagar". */
+  pago?: boolean
+  onMarcar: (pago: boolean) => void
+}) {
   const { estado } = useFinancas()
   const outro = estado.caixas.find((c) => c.id === m.outroCaixaId)?.nome ?? 'outra conta'
   const entrada = m.sentido === 'entrada'
@@ -359,12 +392,14 @@ function ItemFatura({ movimento: m }: { movimento: MovimentoTransferencia }) {
 
   return (
     <li className="flex items-start">
+      {pago !== undefined && <MarcaPago descricao={m.descricao} pago={pago} onMarcar={onMarcar} />}
       <span className="flex min-w-0 flex-1 items-start justify-between gap-3 py-1.5 pl-2">
         <span className="flex min-w-0 flex-col gap-1">
           <span className="truncate font-semibold">{m.descricao}</span>
-          <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             <ArrowLeftRight aria-hidden className="size-3 text-foreground" />
             {entrada ? `Paga por ${outro}` : 'Fatura do cartão'} · fechou em {fechou}
+            {pago !== undefined && <SituacaoPagamento pago={pago} />}
           </span>
         </span>
         <span className="shrink-0 tabular-nums">
@@ -413,6 +448,7 @@ function ItemMetaDeOutraConta({ movimento: m }: { movimento: MovimentoTransferen
 function ItemOcorrencia({
   ocorrencia,
   categoria,
+  pagamento,
   normal,
   onEditar,
   onExcluir,
@@ -420,6 +456,8 @@ function ItemOcorrencia({
 }: {
   ocorrencia: Ocorrencia
   categoria: Pick<Categoria, 'nome' | 'cor'>
+  /** Na lista "A pagar": se já foi paga e como marcar. Ausente = fora da lista. */
+  pagamento?: { pago: boolean; onMarcar: (pago: boolean) => void } | null
   normal?: number
   onEditar: () => void
   onExcluir: () => void
@@ -429,6 +467,7 @@ function ItemOcorrencia({
 
   return (
     <li className="group/item flex items-start transition-colors hover:bg-selecao-forte">
+      {pagamento && <MarcaPago descricao={ocorrencia.descricao} pago={pagamento.pago} onMarcar={pagamento.onMarcar} />}
       <button
         type="button"
         onClick={onEditar}
@@ -448,6 +487,7 @@ function ItemOcorrencia({
               </Badge>
             )}
             {ocorrencia.movidaDe && <span>· era dia {formatarDiaMes(ocorrencia.movidaDe)}</span>}
+            {pagamento && <SituacaoPagamento pago={pagamento.pago} />}
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
@@ -470,4 +510,23 @@ function ItemOcorrencia({
       />
     </li>
   )
+}
+
+/** Checkbox da lista "A pagar" à esquerda do item: marca a vez como paga sem abrir nada. */
+function MarcaPago({ descricao, pago, onMarcar }: { descricao: string; pago: boolean; onMarcar: (pago: boolean) => void }) {
+  return (
+    <span className="flex shrink-0 py-2 pl-2">
+      <Checkbox
+        checked={pago}
+        onCheckedChange={(v) => onMarcar(v === true)}
+        aria-label={pago ? `${descricao}: paga (desmarcar)` : `Marcar ${descricao} como paga`}
+        title={pago ? 'Paga. Clique para desmarcar.' : 'Já pagou? Marque aqui.'}
+      />
+    </span>
+  )
+}
+
+/** "pago" ou "a pagar" na linha de baixo do item. */
+function SituacaoPagamento({ pago }: { pago: boolean }) {
+  return <span className={cn(pago ? 'font-semibold text-foreground' : '')}>· {pago ? 'pago' : 'a pagar'}</span>
 }

@@ -4,7 +4,7 @@ import { formatarData } from '@/shared/lib/datas'
 import { BOTAO, CAMADA, CAMPO, TITULO_DIALOG } from '@/shared/lib/estilos'
 import { cn } from '@/shared/lib/utils'
 import { Button } from '@/shared/ui/button'
-import { Field, FieldLabel } from '@/shared/ui/field'
+import { Field, FieldDescription, FieldLabel } from '@/shared/ui/field'
 import { Input } from '@/shared/ui/input'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/shared/ui/dialog'
 import { useIniciarComSistema } from '../hooks/useIniciarComSistema'
@@ -55,6 +55,20 @@ export function DialogLembrete({ aberto, onOpenChange, lembrete }: DialogLembret
                 onChange={(e) => e.target.value && alterar({ horario: e.target.value })}
                 className={cn(CAMPO, 'tabular-nums')}
               />
+            </Field>
+            <Field>
+              <FieldLabel>Contas da lista A pagar</FieldLabel>
+              <ControleSegmentado
+                rotulo="Contas da lista A pagar"
+                valor={prefs.contas ? 'avisar' : 'nao'}
+                opcoes={[
+                  { valor: 'avisar', rotulo: 'Avisar' },
+                  { valor: 'nao', rotulo: 'Não avisar' },
+                ]}
+                desabilitado={!ativo}
+                onChange={(v) => alterar({ contas: v === 'avisar' })}
+              />
+              <FieldDescription>Atrasadas ou que vencem hoje, ainda sem o check. Uma vez por dia.</FieldDescription>
             </Field>
             <Button variant="outline" className={cn(BOTAO, 'w-full')} onClick={testar}>
               <BellRing className="size-6" />

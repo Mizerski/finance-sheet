@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { caixasAtivos } from '@/features/caixas/model/caixa'
+import { caixasAtivos, ehCartao } from '@/features/caixas/model/caixa'
 import { EfeitoNoCaixa } from '@/features/risco/components/EfeitoNoCaixa'
 import { LinhaConferir, ListaConferir } from '@/shared/components/Passos'
 import { PontoCor } from '@/shared/components/PontoCor'
@@ -36,6 +36,8 @@ export function PassoConferir({ lancamento: l, simulados, substitui, onMudar }: 
   const [hoje] = useState(() => paraDataISO(new Date()))
   const parcelas = parcelasDe(l, hoje)
   const transferencia = l.tipo === 'transferencia'
+  const caixa = estado.caixas.find((c) => c.id === l.caixaId)
+  const cartao = !!caixa && ehCartao(caixa)
 
   return (
     <div className="flex flex-col gap-4">
@@ -91,6 +93,11 @@ export function PassoConferir({ lancamento: l, simulados, substitui, onMudar }: 
           )}
           {!transferencia && <span className="text-muted-foreground"> · {ROTULO_NATUREZA[l.natureza].toLowerCase()}</span>}
         </LinhaConferir>
+        {l.tipo === 'saida' && !cartao && (
+          <LinhaConferir rotulo="A pagar" onMudar={() => onMudar('quando')}>
+            {l.lembrarDesde ? 'Lembrar de pagar' : <span className="text-muted-foreground">Não entra na lista</span>}
+          </LinhaConferir>
+        )}
         {pasta && (
           <LinhaConferir rotulo="Pasta" onMudar={() => onMudar('quando')}>
             <span className="flex items-center gap-2">

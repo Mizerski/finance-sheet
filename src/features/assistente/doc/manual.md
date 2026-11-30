@@ -13,7 +13,7 @@ No app desktop os dados ficam só no computador da pessoa, num arquivo local. N�
 
 Na janela larga, as telas ficam em abas no cabeçalho; no celular ou na janela estreita, numa barra presa embaixo da tela.
 
-No cabeçalho também ficam: o botão **+ Novo lançamento** (cria um lançamento de qualquer tela), este assistente e o botão **Mais**, com as cores da tela (claro ou escuro), ocultar saldos, o lembrete diário, o backup, os atalhos do teclado e, na versão web, sair da conta.
+No cabeçalho também ficam: o botão **+ Novo lançamento** (cria um lançamento de qualquer tela), o botão **A pagar**, este assistente e o botão **Mais**, com as cores da tela (claro ou escuro), ocultar saldos, o lembrete diário, o backup, os atalhos do teclado e, na versão web, sair da conta.
 
 ## Primeiros passos
 1. Informar o **saldo inicial**: quanto havia na conta no começo de um dia. Na Planilha, use "alterar saldo inicial". Os dias antes dessa data ficam fora do cálculo. Saldo negativo vale para cheque especial.
@@ -52,6 +52,14 @@ No cabeçalho também ficam: o botão **+ Novo lançamento** (cria um lançament
 - O fundo da célula de saldo tem a cor do **risco** daquele dia (veja Risco do caixa).
 - No topo da Planilha, três números grandes: o **saldo de hoje** (e quanto está separado nas metas), o **saldo no fim do mês** e o **risco**, com o dia mais apertado e um link para Economias. O "?" ao lado do risco explica o nível. O nível de cada mês aparece no cabeçalho do mês.
 - **Conferir saldo**: informe quanto o banco mostra num dia. Se a planilha estiver diferente, a diferença vira um lançamento de ajuste. Ajustes não contam como entrada nem como gasto nos relatórios.
+
+## A pagar
+- Lista para conferir o que já foi pago, sem precisar comparar o extrato do banco com a planilha. Abre no botão **A pagar** do cabeçalho (ou tecla **P**), num painel ao lado; o número no botão é quantas contas estão atrasadas ou vencem hoje.
+- Entra na lista a saída com **Lembrar de pagar** marcado no formulário (vem marcado nas saídas fixas; dá para marcar em qualquer saída). A fatura do cartão entra sozinha, no dia do vencimento. Compras no cartão não entram (quem paga é a fatura).
+- Mostra as **atrasadas** (com "Já paguei todas"), as de **hoje** e as que **ainda vão vencer** no mês; as pagas ficam recolhidas embaixo e dá para desmarcar.
+- Marcar como paga só registra que pagou: não muda o saldo nem a projeção. Se pagou outro valor ou em outro dia, use "Mudar de dia" ou "Outro valor" no dia da Planilha.
+- No dia da Planilha, cada conta da lista tem um quadradinho para marcar como paga, e diz "pago" ou "a pagar".
+- No app desktop, o lembrete diário também avisa das contas atrasadas ou que vencem hoje (Mais → Lembrete diário → Contas da lista A pagar).
 
 ## Cores do app
 - Azul = entrada. Vermelho = saída. Amarelo = economia (metas). Saldo negativo aparece em vermelho escuro.

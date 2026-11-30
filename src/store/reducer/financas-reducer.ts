@@ -1,3 +1,4 @@
+import { cartaoComFaturaPaga, lancamentoComPago, type RefContaAPagar } from '@/features/a-pagar/model/conta-a-pagar'
 import type { Caixa } from '@/features/caixas/model/caixa'
 import type { Categoria } from '@/features/categorias/model/categoria'
 import type { MetaEconomia } from '@/features/economias/model/meta'
@@ -41,6 +42,8 @@ export type AcaoFinancas =
   | { tipo: 'tag/excluir'; id: string }
   | { tipo: 'pasta/salvar'; pasta: Pasta }
   | { tipo: 'pasta/excluir'; id: string }
+  /** Marca (ou desmarca) uma vez de uma conta da lista "A pagar" como paga. Não muda a projeção. */
+  | { tipo: 'pagamento/marcar'; ref: RefContaAPagar; pago: boolean }
   | { tipo: 'saldos/alternarVisibilidade' }
   /** Anota no histórico o que a pessoa fez; o `FinancasProvider` despacha depois de cada ação que muda dados. */
   | { tipo: 'atividade/registrar'; atividade: Atividade }
@@ -124,6 +127,18 @@ export function financasReducer(estado: EstadoFinancas, acao: AcaoFinancas): Est
           return semPasta
         }),
       }
+    case 'pagamento/marcar': {
+      const { ref, pago } = acao
+      return ref.origem === 'lancamento'
+        ? {
+            ...estado,
+            lancamentos: estado.lancamentos.map((l) => (l.id === ref.lancamentoId ? lancamentoComPago(l, ref.data, pago) : l)),
+          }
+        : {
+            ...estado,
+            caixas: estado.caixas.map((c) => (c.id === ref.cartaoId ? cartaoComFaturaPaga(c, ref.fechamento, pago) : c)),
+          }
+    }
     case 'saldos/alternarVisibilidade':
       return { ...estado, saldosOcultos: !estado.saldosOcultos }
     case 'atividade/registrar':

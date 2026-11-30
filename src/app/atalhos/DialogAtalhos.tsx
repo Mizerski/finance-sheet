@@ -26,6 +26,7 @@ const GRUPOS: Grupo[] = [
     atalhos: [
       { teclas: ['N'], acao: 'Novo lançamento' },
       { teclas: ['/'], acao: 'Buscar lançamento' },
+      { teclas: ['P'], acao: 'Abrir a lista A pagar' },
       ...ITENS_MENU.map(({ rotulo }, i) => ({ teclas: [String(i + 1)], acao: `Ir para ${rotulo}` })),
       ...(EH_DESKTOP ? [{ teclas: ['A'], acao: 'Abrir o assistente' }] : []),
       { teclas: ['?'], acao: 'Mostrar os atalhos' },

@@ -1,4 +1,4 @@
-import { deDataISO, type DataISO } from '@/shared/lib/datas'
+import { deDataISO, paraDataISO, type DataISO } from '@/shared/lib/datas'
 import type { Lancamento, Natureza, Recorrencia, TipoLancamento } from '../model/lancamento'
 import { fimDepoisDe, MAX_VEZES, parcelasDe } from './parcelas'
 
@@ -39,6 +39,12 @@ export interface RascunhoLancamento {
   excecoes: Record<DataISO, number>
   /** Vezes que aconteceram em outro dia (data original → nova), mudadas na planilha; só valem no recorrente. */
   movidas: Record<DataISO, DataISO>
+  /** Entra na lista "A pagar"; null = segue o padrão (`lembraDePagar`: saída fixa). */
+  lembrarDePagar: boolean | null
+  /** Desde quando entra na lista: o que estava salvo ou, ao ligar agora, o 1º dia do mês atual. */
+  lembrarDesde: DataISO
+  /** Vezes já marcadas como pagas, mantidas ao editar. */
+  pagos: DataISO[]
 }
 
 export type Duracao = 'sem' | 'vezes' | 'data'
@@ -72,7 +78,15 @@ export function rascunhoVazio(data: DataISO, caixaId: string): RascunhoLancament
     valorEhTotal: false,
     excecoes: {},
     movidas: {},
+    lembrarDePagar: null,
+    lembrarDesde: `${paraDataISO(new Date()).slice(0, 7)}-01`,
+    pagos: [],
   }
+}
+
+/** Se vai para a lista "A pagar": a escolha da pessoa ou, sem ela, toda saída fixa. Só em saídas. */
+export function lembraDePagar(r: RascunhoLancamento): boolean {
+  return r.tipo === 'saida' && (r.lembrarDePagar ?? r.natureza === 'fixa')
 }
 
 export function rascunhoDe(l: Lancamento, hoje: DataISO): RascunhoLancamento {
@@ -97,6 +111,9 @@ export function rascunhoDe(l: Lancamento, hoje: DataISO): RascunhoLancamento {
     ...duracaoDe(l, hoje),
     excecoes: l.excecoes ?? {},
     movidas: l.movidas ?? {},
+    lembrarDePagar: !!l.lembrarDesde,
+    ...(l.lembrarDesde && { lembrarDesde: l.lembrarDesde }),
+    pagos: l.pagos ?? [],
   }
 }
 
@@ -212,6 +229,8 @@ export function paraLancamento(r: RascunhoLancamento, id: string): Lancamento {
     recorrencia,
     ...excecoes,
     ...movidas,
+    ...(lembraDePagar(r) && { lembrarDesde: r.lembrarDesde }),
+    ...(r.pagos.length > 0 && { pagos: r.pagos }),
   }
   if (r.recorrencia === 'unica') return base
   const comInicio = { ...base, inicio: r.inicio }
