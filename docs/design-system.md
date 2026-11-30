@@ -166,6 +166,7 @@ Sem categoria: `#a39a8e`.
 | Entradas vs saídas · gastos no ano · saldo | azul com quadrado vermelho · azul com quarto amarelo · preto com quarto vermelho |
 | Assistente (painel lateral, só desktop) | preto com as três formas da marca (círculo azul, triângulo amarelo, quadrado vermelho) |
 | Histórico (aba de Organização) | preto com círculo vermelho |
+| A pagar (painel lateral) | vermelho com círculo papel |
 
 - A marca (`Marca`) é quadrado vermelho, círculo azul e triângulo amarelo, com o nome em duas linhas.
 - `Composicao` é a grade 4×4 de cartaz das telas avulsas (login, carregamento). `EstadoVazio` mostra três formas soltas.
@@ -236,6 +237,7 @@ Sem categoria: `#a39a8e`.
 | Controle segmentado | `ControleSegmentado`: faixa com contorno, divisórias, ativa em bloco preto (ou `corAtiva`) |
 | Menu | abas em blocos separados com contorno e sombra dura (`BLOCO_CABECALHO` + `BLOCO_SOLTO`), que afundam ao clicar; a ativa fica afundada (preta, deslocada 2px, sem sombra); hover amarelo |
 | Barra de telas embaixo (abaixo de 64rem) | presa embaixo, `bg-card` com régua preta em cima e divisórias de contorno; cinco células de 64px de altura com a forma e o nome em caixa normal (para caber inteiro em 360px); a ativa em bloco preto. A página ganha folga embaixo (`pb-24`) |
+| A pagar (cabeçalho e painel) | botão em bloco como o "Mais", com um quadradinho de ✓ e "A pagar" (só o quadradinho abaixo de 30rem); a quantidade de atrasadas e de hoje num bloco vermelho com contorno; aberto, afundado em amarelo. O painel tem o formato do assistente: no topo, "Falta pagar" (vermelho) e "Já pagas" lado a lado; atrasadas numa `CaixaDestaque` vermelha com "Já paguei todas"; grupos com contorno e `shadow-bloco-sm`, título em `ROTULO` sobre `bg-muted` com o total; cada linha é um rótulo com checkbox de 24px, nome em semibold, "venceu há 3 dias" (vermelho) ou "vence em 05/12", e o valor em `text-saida`; a paga fica riscada e cinza. As pagas ficam num `MaisDetalhes` |
 | Mais (cabeçalho) | bloco como o seletor de caixa, com ☰ e "Mais" (só a palavra abaixo de 30rem); abre uma lista de itens de 48px com ícone, nome e uma linha de detalhe ("Ligado, a partir das 20:00"). O que não é tela (cores, lembrete, backup, atalhos, sair) mora ali, nunca como ícone solto no cabeçalho |
 | Novo lançamento (cabeçalho) | botão principal (preto com sombra vermelha) "+ Novo lançamento", que encurta para "+ Novo" onde falta espaço; sempre à vista em qualquer largura |
 | Badge | canto reto, borda de 1,5px, caixa alta |
@@ -293,7 +295,7 @@ Cada card responde uma pergunta de relance (regra `progressive-disclosure` da ui
 - Em telas pequenas, **abrevie em vez de esconder** (ex.: "Saídas fixas" vira "Fixas"). Rótulos em caixa alta perdem o espaçamento entre letras no celular quando apertam as colunas.
 - Breakpoints arbitrários devem usar **rem** (`min-[76rem]:`), não px.
 - Na planilha, os meses visíveis são 1 abaixo de 64rem, 2 entre 64rem e 90rem e 3 a partir de 90rem (72rem/106rem com a coluna Economia).
-- Nenhuma tela do menu fica escondida. Abaixo de 64rem as telas vão para a barra de baixo; de 64rem até a linha única, o menu ocupa a segunda linha do cabeçalho; a linha única começa em 70rem (83rem com o seletor de caixa) e, no desktop, que tem o botão Assistente, em 80rem (93rem com o seletor). No celular, a marca divide a primeira linha com Assistente e Mais, e o caixa e o "Novo lançamento" (largo) ficam na segunda. Entre 64rem e 72rem o Assistente mostra só as formas.
+- Nenhuma tela do menu fica escondida. Abaixo de 64rem as telas vão para a barra de baixo; de 64rem até a linha única, o menu ocupa a segunda linha do cabeçalho; a linha única começa em 78rem (91rem com o seletor de caixa) e, no desktop, que tem o botão Assistente, em 88rem (101rem com o seletor). No celular, a marca divide a primeira linha com Assistente, A pagar e Mais, e o caixa e o "Novo lançamento" (largo) ficam na segunda. Entre 64rem e 72rem o Assistente mostra só as formas.
 - As abas de Organização (cinco) rolam de lado no celular, sem barra, com a aba aberta à vista.
 - Botões do cabeçalho: no máximo um ícone solto (o olho dos saldos); o resto tem nome escrito ou fica no Mais.
 - Colunas de texto livre (descrição) quebram palavras longas (`[overflow-wrap:anywhere]`), para a tabela caber no card mesmo com os botões da linha.

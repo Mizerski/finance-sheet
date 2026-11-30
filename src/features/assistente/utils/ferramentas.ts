@@ -5,6 +5,7 @@ import { analisarRisco, NIVEL, type AnaliseRisco } from '@/features/risco/utils/
 import { contaSimulada, maiorContaSemPiorar, riscoCom, type FrequenciaConta } from '@/features/risco/utils/simulacao'
 import { diasNoMes, formatarData, formatarMesAno, type DataISO } from '@/shared/lib/datas'
 import { formatarBRL } from '@/shared/lib/dinheiro'
+import { listaAPagar, textoAPagar } from './a-pagar'
 import type { EntradaRetrato } from './retrato'
 import { idsDeAjuste, somar } from './somas'
 
@@ -72,6 +73,15 @@ export const DEFINICOES_FERRAMENTAS = [
         },
         required: ['data'],
       },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'contas_a_pagar',
+      description:
+        'A lista "A pagar" de hoje: contas atrasadas sem o check, as que vencem hoje, as que ainda vão vencer no mês e as já marcadas como pagas, com valores e datas. Use para "o que falta pagar?", "já paguei o aluguel?", "tem conta atrasada?".',
+      parameters: { type: 'object', properties: {} },
     },
   },
   {
@@ -177,6 +187,8 @@ export function executarFerramenta(nome: string, textoArgs: string, dados: Dados
         return saldoNoDia(args, dados)
       case 'simular_gasto':
         return simularGasto(args, dados)
+      case 'contas_a_pagar':
+        return contasAPagarDoDia(dados)
       default:
         return { resumo: `Ferramenta desconhecida: ${nome}`, resultado: `A ferramenta "${nome}" não existe.` }
     }
@@ -341,6 +353,16 @@ function saldoNoDia(args: Record<string, unknown>, d: DadosFerramentas): Resulta
     resultado: `O saldo de ${nome} no fim de ${data(dia)} ${quando} ${brl(saldo)}.${saldo < 0 ? ' Saldo negativo: falta dinheiro nesse dia.' : ''}${
       !caixa && caixasNoTotal(d.caixas).length > 1 ? ` O Total soma: ${caixasNoTotal(d.caixas).map((c) => c.nome).join(', ')}.` : ''
     }`,
+  }
+}
+
+function contasAPagarDoDia(d: DadosFerramentas): ResultadoFerramenta {
+  const texto = textoAPagar(listaAPagar(d), 50, true)
+  return {
+    resumo: 'Contas da lista A pagar',
+    resultado:
+      texto ??
+      'A lista A pagar está vazia: nenhuma saída está marcada com "Lembrar de pagar" e não há fatura de cartão no período. Para usar, marque "Lembrar de pagar" ao lançar uma saída (as fixas já vêm marcadas).',
   }
 }
 

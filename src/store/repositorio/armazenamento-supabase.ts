@@ -14,7 +14,7 @@ import type { Pasta } from '@/features/pastas/model/pasta'
 import type { Tag } from '@/features/tags/model/tag'
 import type { Armazenamento } from './armazenamento'
 import type { DadosFinancas } from '../model/dados'
-import type { AcaoFinancas, EstadoFinancas } from '../reducer/financas-reducer'
+import { financasReducer, type AcaoFinancas, type EstadoFinancas } from '../reducer/financas-reducer'
 
 interface LinhaCategoria {
   id: string
@@ -39,6 +39,7 @@ interface LinhaCaixa {
   conta_pagadora_id: string | null
   limite_centavos: number | null
   investimento: boolean
+  faturas_pagas: string[] | null
 }
 
 interface LinhaLancamento {
@@ -57,6 +58,8 @@ interface LinhaLancamento {
   fim: string | null
   excecoes: Record<string, number> | null
   movidas: Record<string, string> | null
+  lembrar_desde: string | null
+  pagos: string[] | null
 }
 
 interface LinhaMeta {
@@ -86,8 +89,8 @@ interface LinhaAtividade {
 }
 
 const COLUNAS_CAIXA =
-  'id, nome, cor, tipo, saldo_inicial_centavos, data_saldo_inicial, saldo_definido, entra_no_total, ordem, arquivado, dia_fechamento, dia_vencimento, conta_pagadora_id, limite_centavos, investimento'
-const COLUNAS_LANCAMENTO = 'id, caixa_id, caixa_destino_id, descricao, tipo, valor_centavos, categoria_id, tag_id, pasta_id, natureza, recorrencia, inicio, fim, excecoes, movidas'
+  'id, nome, cor, tipo, saldo_inicial_centavos, data_saldo_inicial, saldo_definido, entra_no_total, ordem, arquivado, dia_fechamento, dia_vencimento, conta_pagadora_id, limite_centavos, investimento, faturas_pagas'
+const COLUNAS_LANCAMENTO = 'id, caixa_id, caixa_destino_id, descricao, tipo, valor_centavos, categoria_id, tag_id, pasta_id, natureza, recorrencia, inicio, fim, excecoes, movidas, lembrar_desde, pagos'
 const COLUNAS_META =
   'id, caixa_id, destino_id, nome, valor_alvo_centavos, aporte_mensal_centavos, ja_guardado_centavos, dia_do_mes, inicio, prazo, ajustes, resgates, encerrada_em'
 
@@ -131,6 +134,7 @@ function deLinhaCaixa(c: LinhaCaixa): Caixa {
     ordem: c.ordem,
     ...(c.arquivado && { arquivado: true }),
     ...(c.investimento && { investimento: true }),
+    ...(c.faturas_pagas?.length && { faturasPagas: c.faturas_pagas }),
     ...(c.tipo === 'cartao' &&
       c.dia_fechamento !== null &&
       c.dia_vencimento !== null &&
@@ -162,6 +166,7 @@ function paraLinhaCaixa(c: Caixa): LinhaCaixa {
     conta_pagadora_id: c.cartao?.contaPagadoraId ?? null,
     limite_centavos: c.cartao?.limiteCentavos ?? null,
     investimento: c.investimento ?? false,
+    faturas_pagas: c.faturasPagas ?? [],
   }
 }
 
@@ -182,6 +187,8 @@ function deLinhaLancamento(l: LinhaLancamento): Lancamento {
     ...(l.fim && { fim: l.fim }),
     ...(l.excecoes && Object.keys(l.excecoes).length && { excecoes: l.excecoes }),
     ...(l.movidas && Object.keys(l.movidas).length && { movidas: l.movidas }),
+    ...(l.lembrar_desde && { lembrarDesde: l.lembrar_desde }),
+    ...(l.pagos?.length && { pagos: l.pagos }),
   }
 }
 
@@ -209,6 +216,8 @@ function paraLinhaLancamento(l: Lancamento, ids: IdsValidos): LinhaLancamento {
     fim: l.fim ?? null,
     excecoes: l.excecoes ?? {},
     movidas: l.movidas ?? {},
+    lembrar_desde: l.lembrarDesde ?? null,
+    pagos: l.pagos ?? [],
   }
 }
 
@@ -413,6 +422,16 @@ function persistir(
           ? supabase.from('atividades').delete().lt('em', antesDe)
           : supabase.from('atividades').delete().not('id', 'is', null),
       )
+    }
+    case 'pagamento/marcar': {
+      const { ref } = acao
+      const depois = financasReducer(antes, acao)
+      if (ref.origem === 'lancamento') {
+        const pagos = depois.lancamentos.find((l) => l.id === ref.lancamentoId)?.pagos ?? []
+        return rodar(() => supabase.from('lancamentos').update({ pagos }).eq('id', ref.lancamentoId))
+      }
+      const faturas = depois.caixas.find((c) => c.id === ref.cartaoId)?.faturasPagas ?? []
+      return rodar(() => supabase.from('caixas').update({ faturas_pagas: faturas }).eq('id', ref.cartaoId))
     }
     case 'dados/importar':
       return async () => {

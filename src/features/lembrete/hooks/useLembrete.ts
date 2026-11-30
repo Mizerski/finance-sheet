@@ -1,12 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
+import { useAPagar } from '@/features/a-pagar/hooks/useAPagar'
+import type { ListaAPagar } from '@/features/a-pagar/utils/a-pagar'
 import { resumirMeta } from '@/features/economias/utils/aportes'
 import { metaPrincipal } from '@/features/economias/utils/marcos'
 import { paraDataISO } from '@/shared/lib/datas'
 import { traduzirErro } from '@/shared/lib/erros'
 import { useFinancas } from '@/store/context/financas-context'
 import type { EstadoFinancas } from '@/store/reducer/financas-reducer'
-import { deveAvisar, textoDoLembrete, type MetaDoLembrete, type PreferenciasLembrete } from '../utils/lembrete'
+import {
+  deveAvisar,
+  deveAvisarContas,
+  textoDasContas,
+  textoDoLembrete,
+  type ContasDoLembrete,
+  type MetaDoLembrete,
+  type PreferenciasLembrete,
+} from '../utils/lembrete'
 import { notificar } from '../api/notificacao'
 import { carregarPreferencias, salvarPreferencias } from '../api/preferencias'
 
@@ -19,17 +29,29 @@ function metaDoLembrete(estado: EstadoFinancas, hoje: string): MetaDoLembrete | 
   return meta ? { nome: meta.nome, faltaCentavos: resumos.get(meta.id)!.faltaCentavos } : null
 }
 
+function contasDoLembrete(lista: ListaAPagar): ContasDoLembrete | null {
+  const contas = [...lista.atrasadas, ...lista.hoje]
+  if (!contas.length) return null
+  return {
+    nomes: contas.map((c) => c.descricao),
+    atrasadas: lista.atrasadas.length,
+    totalCentavos: contas.reduce((t, c) => t + c.valorCentavos, 0),
+  }
+}
+
 /**
  * Lembrete diário de registrar os gastos (desktop, com o app aberto ou na bandeja).
- * Salvar um lançamento marca o dia como registrado.
+ * Salvar um lançamento marca o dia como registrado. Com contas da lista "A pagar" atrasadas ou de hoje, o aviso
+ * do dia fala delas primeiro (uma vez por dia, mesmo se algum lançamento já foi salvo).
  */
 export function useLembrete() {
   const { estado } = useFinancas()
+  const { lista } = useAPagar()
   const [prefs, setPrefs] = useState<PreferenciasLembrete | null>(null)
   const [erro, setErro] = useState<string | null>(null)
-  const atual = useRef({ prefs, estado })
+  const atual = useRef({ prefs, estado, lista })
   useEffect(() => {
-    atual.current = { prefs, estado }
+    atual.current = { prefs, estado, lista }
   })
 
   useEffect(() => {
@@ -63,13 +85,19 @@ export function useLembrete() {
   useEffect(() => {
     if (!ativo) return
     async function conferir() {
-      const { prefs: p, estado: e } = atual.current
+      const { prefs: p, estado: e, lista: l } = atual.current
+      if (!p) return
       const agora = new Date()
-      if (!p || !deveAvisar(p, agora, document.hasFocus())) return
+      const foco = document.hasFocus()
+      const contas = contasDoLembrete(l)
+      const registrar = deveAvisar(p, agora, foco)
+      const avisarContas = !!contas && deveAvisarContas(p, agora, foco, contas.nomes.length)
+      if (!registrar && !avisarContas) return
       const hoje = paraDataISO(agora)
-      const { titulo, corpo } = textoDoLembrete(metaDoLembrete(e, hoje))
-      if (await notificar(titulo, corpo)) alterar({ ultimoAviso: hoje })
-      else setErro('As notificações deste app estão bloqueadas nas configurações do sistema.')
+      const { titulo, corpo } = contas && avisarContas ? textoDasContas(contas, registrar) : textoDoLembrete(metaDoLembrete(e, hoje))
+      if (await notificar(titulo, corpo)) {
+        alterar({ ...(registrar && { ultimoAviso: hoje }), ...(avisarContas && { ultimoAvisoContas: hoje }) })
+      } else setErro('As notificações deste app estão bloqueadas nas configurações do sistema.')
     }
     conferir()
     const id = setInterval(conferir, INTERVALO_MS)
@@ -80,7 +108,10 @@ export function useLembrete() {
   async function testar() {
     setErro(null)
     try {
-      const { titulo, corpo } = textoDoLembrete(metaDoLembrete(estado, paraDataISO(new Date())))
+      const contas = prefs?.contas ? contasDoLembrete(lista) : null
+      const { titulo, corpo } = contas
+        ? textoDasContas(contas, true)
+        : textoDoLembrete(metaDoLembrete(estado, paraDataISO(new Date())))
       if (!(await notificar(titulo, corpo))) {
         setErro('As notificações deste app estão bloqueadas nas configurações do sistema.')
       }

@@ -49,6 +49,13 @@ export interface Lancamento {
    * O valor continua o do dia original (com a exceção, se houver). Ausente ou vazio = cada vez no seu dia.
    */
   movidas?: Record<DataISO, DataISO>
+  /**
+   * Só em saídas: entra na lista "A pagar" a partir desta data (o 1º dia do mês em que o lembrete foi ligado).
+   * Ausente = não entra.
+   */
+  lembrarDesde?: DataISO
+  /** Vezes já pagas, pela data original de cada uma (a de antes de mudar de dia). Só marcam, não mudam a projeção. */
+  pagos?: DataISO[]
 }
 
 export type Transferencia = Lancamento & { tipo: 'transferencia'; caixaDestinoId: string }

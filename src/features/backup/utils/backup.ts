@@ -74,8 +74,14 @@ function ehCaixa(c: unknown): c is Caixa {
     typeof c.entraNoTotal === 'boolean' &&
     Number.isInteger(c.ordem) &&
     (c.arquivado === undefined || typeof c.arquivado === 'boolean') &&
-    (c.investimento === undefined || (typeof c.investimento === 'boolean' && (!c.investimento || c.tipo === 'conta')))
+    (c.investimento === undefined || (typeof c.investimento === 'boolean' && (!c.investimento || c.tipo === 'conta'))) &&
+    ehListaDeDatas(c.faturasPagas)
   )
+}
+
+/** Datas já pagas da lista "A pagar" (a partir da versão 15); ausente vale. */
+function ehListaDeDatas(d: unknown): boolean {
+  return d === undefined || (Array.isArray(d) && d.every(ehData))
 }
 
 /** Ciclo do cartão de crédito (a partir da versão 10). */
@@ -131,7 +137,9 @@ function ehLancamento(l: unknown): l is Omit<Lancamento, 'caixaId'> {
     (l.fim === undefined || ehData(l.fim)) &&
     (l.excecoes === undefined ||
       (ehObjeto(l.excecoes) && Object.entries(l.excecoes).every(([data, v]) => ehData(data) && ehCentavos(v) && v >= 0))) &&
-    (l.movidas === undefined || (ehObjeto(l.movidas) && Object.entries(l.movidas).every(([de, para]) => ehData(de) && ehData(para))))
+    (l.movidas === undefined || (ehObjeto(l.movidas) && Object.entries(l.movidas).every(([de, para]) => ehData(de) && ehData(para)))) &&
+    (l.lembrarDesde === undefined || ehData(l.lembrarDesde)) &&
+    ehListaDeDatas(l.pagos)
   )
 }
 
