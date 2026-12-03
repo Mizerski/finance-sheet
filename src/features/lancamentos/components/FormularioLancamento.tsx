@@ -34,6 +34,7 @@ import type { Lancamento, TipoLancamento, TipoMovimento } from '../model/lancame
 import { ROTULO_NATUREZA, ROTULO_TIPO } from '../constants/textos'
 import { NENHUMA, NOVA } from '../constants/selecao'
 import { CampoLembrarDePagar } from '@/features/a-pagar/CampoLembrarDePagar'
+import { CampoNota } from './CampoNota'
 import { CampoPasta } from './CampoPasta'
 import { SugestaoConhecido } from './SugestaoConhecido'
 import { CampoDuracao } from './CampoDuracao'
@@ -329,6 +330,8 @@ export function FormularioLancamento({ lancamento, dataInicial, rascunhoInicial,
       )}
 
       <CampoPasta id="lanc-pasta" valor={rascunho.pastaId} onChange={(id) => alterar('pastaId', id)} />
+
+      <CampoNota id="lanc-nota" valor={rascunho.nota} onChange={(nota) => alterar('nota', nota)} />
 
       <CampoLembrarDePagar id="lanc-lembrar" rascunho={rascunho} alterar={alterar} />
 

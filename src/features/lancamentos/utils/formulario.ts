@@ -19,6 +19,8 @@ export interface RascunhoLancamento {
   tagId: string
   /** '' = sem pasta. */
   pastaId: string
+  /** '' = sem nota. */
+  nota: string
   natureza: Natureza
   recorrencia: Recorrencia['tipo']
   data: DataISO | undefined
@@ -65,6 +67,7 @@ export function rascunhoVazio(data: DataISO, caixaId: string): RascunhoLancament
     categoriaId: '',
     tagId: '',
     pastaId: '',
+    nota: '',
     natureza: 'variavel',
     recorrencia: 'unica',
     data,
@@ -104,6 +107,7 @@ export function rascunhoDe(l: Lancamento, hoje: DataISO): RascunhoLancamento {
     categoriaId: l.categoriaId,
     tagId: l.tagId ?? '',
     pastaId: l.pastaId ?? '',
+    nota: l.nota ?? '',
     natureza: l.natureza,
     recorrencia: r.tipo,
     data: r.tipo === 'unica' ? r.data : hoje,
@@ -229,6 +233,7 @@ export function paraLancamento(r: RascunhoLancamento, id: string): Lancamento {
     categoriaId: transferencia ? '' : r.categoriaId,
     ...(r.tipo === 'saida' && r.tagId && { tagId: r.tagId }),
     ...(r.pastaId && { pastaId: r.pastaId }),
+    ...(r.nota.trim() && { nota: r.nota.trim() }),
     natureza: transferencia ? naturezaDaTransferencia(r.recorrencia) : r.natureza,
     recorrencia,
     ...excecoes,

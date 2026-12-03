@@ -32,7 +32,7 @@ export const DEFINICOES_FERRAMENTAS = [
     function: {
       name: 'consultar_lancamentos',
       description:
-        'Soma as saídas (gastos) ou as entradas de um período, com filtro opcional por texto (nome da categoria, tag, pasta ou descrição do lançamento). Use para "quanto gastei com X", "quanto recebi em Y", "quais foram meus gastos em Z".',
+        'Soma as saídas (gastos) ou as entradas de um período, com filtro opcional por texto (nome da categoria, tag, pasta, descrição ou nota do lançamento). Use para "quanto gastei com X", "quanto recebi em Y", "quais foram meus gastos em Z".',
       parameters: {
         type: 'object',
         properties: {
@@ -40,7 +40,7 @@ export const DEFINICOES_FERRAMENTAS = [
           mes: { type: 'string', description: 'Mês no formato AAAA-MM. Use este ou de/ate.' },
           de: { type: 'string', description: 'Primeiro dia, AAAA-MM-DD.' },
           ate: { type: 'string', description: 'Último dia, AAAA-MM-DD.' },
-          texto: { type: 'string', description: 'Parte do nome de uma categoria, tag, pasta ou da descrição (ex.: "ifood", "mercado").' },
+          texto: { type: 'string', description: 'Parte do nome de uma categoria, tag, pasta, da descrição ou da nota (ex.: "ifood", "mercado").' },
           caixa: { type: 'string', description: 'Nome de uma conta ou benefício; sem ele, todos.' },
         },
         required: ['tipo'],
@@ -221,6 +221,7 @@ function consultarLancamentos(args: Record<string, unknown>, d: DadosFerramentas
   const nomeCategoria = new Map(d.categorias.map((c) => [c.id, c.nome]))
   const nomeTag = new Map(d.tags.map((t) => [t.id, t.nome]))
   const nomePasta = new Map(d.pastas.map((p) => [p.id, p.nome]))
+  const notaDe = new Map(d.lancamentos.map((l) => [l.id, l.nota]))
   const encontrados = new Set<string>()
 
   const itens: Item[] = []
@@ -237,6 +238,7 @@ function consultarLancamentos(args: Record<string, unknown>, d: DadosFerramentas
             [`tag ${nomeTag.get(o.tagId ?? '')}`, nomeTag.get(o.tagId ?? '')],
             [`pasta ${nomePasta.get(o.pastaId ?? '')}`, nomePasta.get(o.pastaId ?? '')],
             ['descrição', o.descricao],
+            ['nota', notaDe.get(o.lancamentoId)],
           ]
           const campo = campos.find(([, valor]) => valor && normalizar(valor).includes(texto))
           if (!campo) continue
@@ -262,7 +264,7 @@ function consultarLancamentos(args: Record<string, unknown>, d: DadosFerramentas
         `Nenhuma ${nomeDoTipo} ${periodo.rotulo}${filtro}.`,
         existe
           ? `Existe "${existe}" no cadastro, mas sem ${nomeDoTipo} nesse período.`
-          : `Não existe categoria, tag ou pasta com “${args.texto}”, e nenhuma descrição tem esse texto nesse período.`,
+          : `Não existe categoria, tag ou pasta com “${args.texto}”, e nenhuma descrição ou nota tem esse texto nesse período.`,
         `Categorias de ${nomeDoTipo} cadastradas: ${categorias.join(', ') || 'nenhuma'}.`,
       ].join('\n'),
     }

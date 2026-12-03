@@ -8,6 +8,9 @@ export const ROTULO_TIPO: Record<TipoLancamento, string> = {
 }
 export const ROTULO_NATUREZA: Record<Natureza, string> = { fixa: 'Fixa', variavel: 'Variável' }
 
+/** Tamanho máximo da nota de um lançamento. */
+export const MAX_NOTA = 300
+
 /** Nomes para "toda terça", "todo sábado" (sábado e domingo pedem "todo"). */
 const DIA_POR_EXTENSO = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
 

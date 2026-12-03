@@ -111,6 +111,11 @@ function Extrato({ l, onEditar, onExcluir }: { l: Lancamento; onEditar: () => vo
               </span>
             </LinhaExtrato>
           )}
+          {l.nota && (
+            <LinhaExtrato rotulo="Nota">
+              <span className="italic [overflow-wrap:anywhere]">“{l.nota}”</span>
+            </LinhaExtrato>
+          )}
           {mudancas > 0 && (
             <LinhaExtrato rotulo="Dias com outro valor">
               <span className="tabular-nums">{mudancas}</span>

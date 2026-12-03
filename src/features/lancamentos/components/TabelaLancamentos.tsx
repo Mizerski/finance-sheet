@@ -21,6 +21,7 @@ import { ehTransferencia, type Lancamento } from '../model/lancamento'
 import type { CampoOrdem, Ordem } from '../utils/ordenacao'
 import { parcelasDe, type Parcelas } from '../utils/parcelas'
 import { descreverPeriodo, descreverRecorrencia, ROTULO_NATUREZA } from '../constants/textos'
+import { NotaLancamento } from './NotaLancamento'
 
 /** Descrição, categoria, tag, natureza, recorrência, valor e ações. */
 const COLUNAS = 7
@@ -352,6 +353,7 @@ function LinhaLancamento({
             · {transferencia ? 'Transferência' : ROTULO_NATUREZA[l.natureza]} · {recorrencia}
             {periodo && ` · ${periodo}`}
           </span>
+          <NotaLancamento nota={l.nota} />
           {parcelas && <ProgressoParcelas parcelas={parcelas} tipo={l.tipo} className="lg:hidden" />}
         </div>
       </TableCell>

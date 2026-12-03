@@ -73,6 +73,7 @@ export function partesDoLancamento(l: Lancamento, dados: DadosFinancas, titulo?:
   }
   if (!ajuste) oQue.push(linha('Fixo ou variável', ROTULO_NATUREZA[l.natureza]))
   if (pasta) oQue.push(linha('Pasta', pasta.nome))
+  if (l.nota) oQue.push(linha('Nota', `“${l.nota}”`))
 
   const quando: LinhaDetalhe[] = []
   if (l.recorrencia.tipo === 'unica') quando.push(linha('Dia', formatarData(l.recorrencia.data)))

@@ -12,10 +12,11 @@ import { useFinancas } from '@/store/context/financas-context'
 import { ehCartao, NOME_TOTAL, type Caixa } from '../model/caixa'
 import type { ResumoCartao } from '../utils/cartao'
 import { useResumoCartao } from '../hooks/useCartao'
+import { BarraLimite } from './BarraLimite'
 
 /**
  * Faixa de um cartão de crédito (no lugar do risco do caixa, que é só das contas): a fatura que vem, de que conta
- * ela sai e quanto do limite ainda está livre. Passar do limite fica à vista.
+ * ela sai e quanto do limite ainda está livre, em número e na barra (`BarraLimite`). Passar do limite fica à vista.
  */
 export function CardCartao({ caixa }: { caixa: Caixa }) {
   const { estado } = useFinancas()
@@ -76,10 +77,20 @@ export function CardCartao({ caixa }: { caixa: Caixa }) {
                 )}
               </Numero>
               <Numero rotulo="Limite livre">
-                {resumo.disponivelCentavos !== null ? (
-                  <span className={cn(resumo.disponivelCentavos < 0 && 'text-negativo')}>
-                    {formatarBRL(resumo.disponivelCentavos)}
-                  </span>
+                {resumo.disponivelCentavos !== null && caixa.cartao.limiteCentavos !== undefined ? (
+                  <>
+                    <span className={cn(resumo.disponivelCentavos < 0 && 'text-negativo')}>
+                      {formatarBRL(resumo.disponivelCentavos)}
+                    </span>
+                    <BarraLimite
+                      devendoCentavos={resumo.devendoCentavos}
+                      limiteCentavos={caixa.cartao.limiteCentavos}
+                      className="mt-1.5 mb-1"
+                    />
+                    <span className="block text-[0.7rem] font-normal whitespace-nowrap text-muted-foreground">
+                      de {formatarBRL(caixa.cartao.limiteCentavos)}
+                    </span>
+                  </>
                 ) : (
                   <span className="text-muted-foreground">—</span>
                 )}

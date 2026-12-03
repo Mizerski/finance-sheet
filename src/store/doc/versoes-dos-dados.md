@@ -20,3 +20,4 @@ Quando a versão sobe sem conversão, o número novo serve só para um app antig
 | 13 | Histórico de atividade (`atividades`: o que a pessoa fez, com a frase pronta; só as últimas 500) | Não; dados e backups antigos começam com a lista vazia |
 | 14 | Extrato de cada atividade do histórico (`detalhe`: valor no topo e linhas em texto, com o antes do que mudou) | Não; as atividades antigas ficam só com a frase |
 | 15 | Lista "A pagar": `lembrarDesde` e `pagos` no lançamento, `faturasPagas` no cartão | Não; sem os campos, nada entra na lista |
+| 16 | Nota (observação livre) no lançamento (`nota`) | Não; sem o campo, o lançamento fica sem nota |

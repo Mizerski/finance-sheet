@@ -131,6 +131,7 @@ function ehLancamento(l: unknown): l is Omit<Lancamento, 'caixaId'> {
     ehTexto(l.categoriaId) &&
     (l.tagId === undefined || ehTexto(l.tagId)) &&
     (l.pastaId === undefined || ehTexto(l.pastaId)) &&
+    (l.nota === undefined || ehTexto(l.nota)) &&
     (l.natureza === 'fixa' || l.natureza === 'variavel') &&
     ehRecorrencia(l.recorrencia) &&
     (l.inicio === undefined || ehData(l.inicio)) &&

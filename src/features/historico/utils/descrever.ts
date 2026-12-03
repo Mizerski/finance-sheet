@@ -231,6 +231,15 @@ function mudancasDoLancamento(antes: Lancamento, depois: Lancamento, dados: Dado
       depois: nomeDaPasta(dados, depois.pastaId),
     })
   }
+  if ((antes.nota ?? '') !== (depois.nota ?? '')) {
+    mudancas.push({
+      frase: depois.nota ? `${antes.nota ? 'Mudou' : 'Pôs'} a nota de ${nome}: “${depois.nota}”` : `Tirou a nota de ${nome}`,
+      curto: 'nota',
+      rotulo: 'Nota',
+      antes: antes.nota ?? 'Sem nota',
+      depois: depois.nota ?? 'Sem nota',
+    })
+  }
   if (antes.caixaId !== depois.caixaId || antes.caixaDestinoId !== depois.caixaDestinoId) {
     const caixa = dados.caixas.find((c) => c.id === depois.caixaId)
     const transferencia = depois.tipo === 'transferencia'

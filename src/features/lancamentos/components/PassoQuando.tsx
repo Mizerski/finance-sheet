@@ -11,6 +11,7 @@ import { Input } from '@/shared/ui/input'
 import { ROTULO_NATUREZA } from '../constants/textos'
 import type { Natureza } from '../model/lancamento'
 import { type AlterarRascunho, type ErrosLancamento, type RascunhoLancamento } from '../utils/formulario'
+import { CampoNota } from './CampoNota'
 import { CampoPasta } from './CampoPasta'
 import { CampoDuracao } from './CampoDuracao'
 import { SeletorDiasSemana } from './SeletorDiasSemana'
@@ -41,7 +42,7 @@ const OPCOES_DIAS = [
 
 /**
  * Quando acontece: a repetição em cartões e, embaixo, só o campo que ela pede (data, dia do mês, dias da semana).
- * No recorrente, quando começa e até quando (vezes ou data); pasta e fixo/variável ficam em "Mais opções".
+ * No recorrente, quando começa e até quando (vezes ou data); pasta, nota e fixo/variável ficam em "Mais opções".
  */
 export function PassoQuando({ rotuloId, rascunho, erros, hoje, alterar, onRecorrencia, onNatureza, onInicio }: PassoQuandoProps) {
   const r = rascunho
@@ -138,6 +139,7 @@ export function PassoQuando({ rotuloId, rascunho, erros, hoje, alterar, onRecorr
 
         <CampoPasta id="passo-pasta" valor={r.pastaId} onChange={(id) => alterar('pastaId', id)} />
 
+        <CampoNota id="passo-nota" valor={r.nota} onChange={(nota) => alterar('nota', nota)} />
       </MaisDetalhes>
     </div>
   )
