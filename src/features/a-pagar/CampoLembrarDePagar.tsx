@@ -10,7 +10,8 @@ interface CampoLembrarDePagarProps {
 }
 
 /**
- * "Lembrar de pagar": a saída entra na lista "A pagar" até ser marcada como paga. Vem marcado nas fixas.
+ * "Lembrar de pagar": a saída entra na lista "A pagar" até ser marcada como paga. Vem marcado nas fixas e nas de
+ * data futura.
  * Não aparece em entradas, transferências nem compras no cartão (essas a fatura paga).
  */
 export function CampoLembrarDePagar({ id, rascunho, alterar }: CampoLembrarDePagarProps) {

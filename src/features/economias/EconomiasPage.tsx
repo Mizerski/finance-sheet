@@ -1,17 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Plus } from '@/shared/ui/icones'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { lancamentosDoCaixa, metasDoCaixa, NOME_TOTAL } from '@/features/caixas/model/caixa'
-import { CardBeneficio } from '@/features/caixas/components/CardBeneficio'
-import { CardCartao } from '@/features/caixas/components/CardCartao'
-import { useEscolherCaixa, useVisao } from '@/features/caixas/hooks/useVisao'
+import { caixasAtivos, lancamentosDoCaixa, metasDoCaixa, type Caixa } from '@/features/caixas/model/caixa'
+import { VisaoTotalContext } from '@/features/caixas/context/visao-total-context'
+import { useVisao } from '@/features/caixas/hooks/useVisao'
 import { useProjecoesDosCaixas } from '@/features/projecao/hooks/useProjecoesDosCaixas'
 import { paraProjetar } from '@/features/projecao/utils/projecao'
 import { useProjecao } from '@/features/projecao/hooks/useProjecao'
 import { CardSimulador } from '@/features/risco/components/CardSimulador'
-import { capacidadePorNivelDaVisao } from '@/features/risco/utils/risco-por-conta'
+import { capacidadePorNivelDaVisao, type RiscoDaConta } from '@/features/risco/utils/risco-por-conta'
 import type { ContextoRisco } from '@/features/risco/utils/simulacao'
-import { useRisco } from '@/features/risco/hooks/useRisco'
+import { useRisco, useRiscosDasContas } from '@/features/risco/hooks/useRisco'
 import { Ajuda } from '@/shared/components/Ajuda'
 import { CabecalhoPagina } from '@/shared/components/CabecalhoPagina'
 import { FORMA_PAGINA } from '@/shared/lib/formas'
@@ -24,7 +23,7 @@ import { BOTAO, CARD } from '@/shared/lib/estilos'
 import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 import { useFinancas } from '@/store/context/financas-context'
-import { resumirMeta } from './utils/aportes'
+import { resumirMeta, type ResumoMeta } from './utils/aportes'
 import { alternarSecao, secaoFechada, type SecaoEconomias } from './utils/busca'
 import { capacidadeDePoupanca, periodoDaCapacidade } from './utils/capacidade'
 import { gastosGrandes } from './utils/gastos-grandes'
@@ -40,7 +39,7 @@ import { DialogExtratoMeta } from './components/DialogExtratoMeta'
 import { DialogResgate } from './components/DialogResgate'
 import { CardSugestoes } from './components/CardSugestoes'
 import { DialogMeta } from './components/DialogMeta'
-import { ResumoEconomias } from './components/ResumoEconomias'
+import { ResumoEconomias, type ResumoDaConta } from './components/ResumoEconomias'
 import type { SugestaoMeta } from './hooks/useFormularioMeta'
 import { temAlvo, type MetaEconomia } from './model/meta'
 
@@ -55,34 +54,15 @@ interface Selecao {
 const FECHADO: Selecao = { aberto: false }
 
 /**
- * Metas, reserva e capacidade são de contas: num benefício ou cartão, a tela só explica isso.
+ * Uma página só para todas as contas: ignora o caixa do cabeçalho (que continua escolhido nas outras telas) e mostra
+ * o Total com todas as metas; o que é de cada conta aparece em "Por conta" no topo e no card de cada meta.
  * Olha os próximos meses a partir de hoje, sem depender do ano exibido.
  */
 export function EconomiasPage() {
-  const { caixa, ehBeneficio, ehCartao } = useVisao()
-  const escolher = useEscolherCaixa()
-  if (!ehBeneficio && !ehCartao) return <ConteudoEconomias />
-
   return (
-    <div className="flex flex-col gap-4">
-      <CabecalhoPagina forma={FORMA_PAGINA.economias} titulo="Economias" descricao={caixa?.nome} />
-      {caixa && (ehCartao ? <CardCartao caixa={caixa} /> : <CardBeneficio caixa={caixa} />)}
-      <Card className={CARD}>
-        <EstadoVazio
-          titulo="Metas ficam nas contas"
-          descricao={
-            ehCartao
-              ? `${caixa?.nome} é um cartão de crédito: ele guarda o que você deve, não dinheiro. Metas, reserva e risco do caixa ficam nas contas (a fatura já entra no risco da conta que paga).`
-              : `${caixa?.nome} é um benefício: o dinheiro dele só paga alguns gastos, então não dá para guardar dele. Metas, reserva e risco do caixa ficam nas contas.`
-          }
-          acao={
-            <Button variant="outline" className={BOTAO} onClick={() => escolher(null)}>
-              Ver o {NOME_TOTAL}
-            </Button>
-          }
-        />
-      </Card>
-    </div>
+    <VisaoTotalContext value>
+      <ConteudoEconomias />
+    </VisaoTotalContext>
   )
 }
 
@@ -106,6 +86,7 @@ function ConteudoEconomias() {
   const dias = useMemo(() => projecoes.flatMap((p) => p.dias), [projecoes])
   const capacidade = useMemo(() => capacidadeDePoupanca(dias, hoje), [dias, hoje])
   const risco = useRisco()
+  const riscosDasContas = useRiscosDasContas()
   const porNivel = useMemo(() => risco && capacidadePorNivelDaVisao(risco, hoje), [risco, hoje])
   const guardarSemPiorar = risco && porNivel ? porNivel[risco.nivel] : null
   const contaDoRisco = risco && (risco.caixa ?? risco.contas[0].caixa)
@@ -142,6 +123,12 @@ function ConteudoEconomias() {
     [estado.caixas, faturas, lancamentos, metas, projecoes, referencias, resumos, hoje],
   )
   const guardado = [...resumos.values()].reduce((t, r) => t + r.guardadoCentavos, 0)
+  const contas = useMemo(
+    () => porConta(caixasAtivos(estado.caixas), metas, resumos, riscosDasContas),
+    [estado.caixas, metas, resumos, riscosDasContas],
+  )
+  const variasContas = contas.length > 1
+  const nomes = new Map(estado.caixas.map((c) => [c.id, c.nome]))
   const alvo = metas.every(temAlvo) ? metas.reduce((t, m) => t + (m.valorAlvoCentavos ?? 0), 0) : null
   const quantidade = metas.length
   const nova = () => setEdicao({ aberto: true })
@@ -182,6 +169,7 @@ function ConteudoEconomias() {
         alvoCentavos={quantidade > 0 ? alvo : null}
         porMesCentavos={capacidade?.economiaMediaCentavos ?? null}
         guardarSemPiorarCentavos={guardarSemPiorar}
+        contas={variasContas ? contas : []}
       />
 
       <Secao
@@ -213,7 +201,8 @@ function ConteudoEconomias() {
                 principal={meta.id === principal?.id && metas.length > 1}
                 resumo={resumos.get(meta.id)!}
                 hoje={hoje}
-                destino={estado.caixas.find((c) => c.id === meta.destinoId)?.nome}
+                origem={variasContas ? nomes.get(meta.caixaId) : undefined}
+                destino={meta.destinoId && nomes.get(meta.destinoId)}
                 onVer={() => setExtrato({ aberto: true, meta })}
                 onEditar={() => setEdicao({ aberto: true, meta })}
                 onAjustar={() => setAjuste({ aberto: true, meta })}
@@ -371,4 +360,26 @@ function ConteudoEconomias() {
       />
     </div>
   )
+}
+
+/**
+ * Cada conta (não benefício nem cartão) com o risco dela e quanto das metas está nela: o dinheiro de uma meta fica na
+ * conta de destino, se houver, senão separado na própria conta.
+ */
+function porConta(
+  caixas: Caixa[],
+  metas: MetaEconomia[],
+  resumos: Map<string, ResumoMeta>,
+  riscos: RiscoDaConta[],
+): ResumoDaConta[] {
+  const nivel = new Map(riscos.map((r) => [r.caixa.id, r.analise.nivel]))
+  return caixas
+    .filter((c) => c.tipo === 'conta')
+    .map((caixa) => ({
+      caixa,
+      nivel: nivel.get(caixa.id) ?? null,
+      guardadoCentavos: metas
+        .filter((m) => (m.destinoId ?? m.caixaId) === caixa.id)
+        .reduce((t, m) => t + (resumos.get(m.id)?.guardadoCentavos ?? 0), 0),
+    }))
 }

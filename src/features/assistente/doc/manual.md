@@ -40,7 +40,7 @@ No cabeçalho também ficam: o botão **+ Novo lançamento** (cria um lançament
 - **Mudar só um dia** (salário que veio diferente, conta que chegou com outro valor, mês sem academia): na Planilha, clique no dia e, no lançamento que se repete, no ícone de calendário e em **Outro valor**. Dá para pôr outro valor só naquele dia ou "Pular este dia"; os outros meses continuam iguais. O dia mudado mostra "só neste dia" e o valor normal; o pulado aparece riscado, com um botão para voltar. No formulário do lançamento, "Mudado só em alguns dias" lista esses dias (e as vezes que foram em outro dia), e o × volta cada um ao normal.
 - Ao mudar um lançamento que já aconteceu, o app pergunta se a mudança vale **"Daqui para frente"** (o passado fica como estava) ou **"Desde o início"**.
 - Categoria, tag e pasta podem ser criadas no próprio formulário: opção "Nova categoria", "Nova tag" ou "Nova pasta" no fim da lista.
-- Para editar ou excluir: na lista de Lançamentos, botões da linha; ou clicando no dia da Planilha (clicar no lançamento edita, a lixeira ao lado exclui). Excluir não tem volta; num lançamento que se repete e já aconteceu, "Encerrar" para a partir de hoje e mantém o passado.
+- Para editar ou excluir: na lista de Lançamentos, botões da linha; ou clicando no dia da Planilha (clicar no lançamento edita, a lixeira ao lado exclui). Num lançamento que se repete, a lixeira pergunta o que apagar: **só aquela vez** (pula aquele dia ou mês, e as outras continuam; dá para voltar pelo dia da Planilha), **de hoje em diante** (mantém o passado) ou **todas, de vez** (sem volta).
 - **Busca e filtros** (Lançamentos): busca pela descrição (tecla **/**), filtro por tipo (inclusive Transferências, quando há alguma), natureza, categoria, tag e data. Com filtro de data, a lista mostra só o que acontece no período e quantas vezes cada lançamento se repete.
 - **Ordenar a lista**: clique no nome de uma coluna (Descrição, Categoria, Tag, Natureza, Recorrência, Valor). Clicar de novo inverte; na terceira vez, volta à ordem normal (entradas primeiro). Com pastas, a ordem vale dentro de cada pasta.
 - **Vários de uma vez** (tela larga): marque os quadradinhos (Shift+clique marca um intervalo) e use a barra de baixo para trocar categoria, tag, pasta ou caixa, ou excluir. Dá para desfazer logo depois. Esc desmarca.
@@ -55,8 +55,9 @@ No cabeçalho também ficam: o botão **+ Novo lançamento** (cria um lançament
 
 ## A pagar
 - Lista para conferir o que já foi pago, sem precisar comparar o extrato do banco com a planilha. Abre no botão **A pagar** do cabeçalho (ou tecla **P**), num painel ao lado; o número no botão é quantas contas estão atrasadas ou vencem hoje.
-- Entra na lista a saída com **Lembrar de pagar** marcado no formulário (vem marcado nas saídas fixas; dá para marcar em qualquer saída). A fatura do cartão entra sozinha, no dia do vencimento. Compras no cartão não entram (quem paga é a fatura).
+- Entra na lista a saída com **Lembrar de pagar** marcado no formulário (vem marcado nas saídas fixas e nas saídas marcadas para um dia depois de hoje; dá para marcar ou desmarcar em qualquer saída). A fatura do cartão entra sozinha, no dia do vencimento. Compras no cartão não entram (quem paga é a fatura).
 - Mostra as **atrasadas** (com "Já paguei todas"), as de **hoje** e as que **ainda vão vencer** no mês; as pagas ficam recolhidas embaixo e dá para desmarcar.
+- Ao marcar, a conta é riscada e sai da lista, indo para as pagas.
 - Marcar como paga só registra que pagou: não muda o saldo nem a projeção. Se pagou outro valor ou em outro dia, use "Mudar de dia" ou "Outro valor" no dia da Planilha.
 - No dia da Planilha, cada conta da lista tem um quadradinho para marcar como paga, e diz "pago" ou "a pagar".
 - No app desktop, o lembrete diário também avisa das contas atrasadas ou que vencem hoje (Mais → Lembrete diário → Contas da lista A pagar).
@@ -85,6 +86,7 @@ No cabeçalho também ficam: o botão **+ Novo lançamento** (cria um lançament
 - Só dá para excluir um caixa sem lançamentos nem metas (e uma conta que não paga nenhum cartão); senão, arquive.
 
 ## Economias
+- É uma tela só para todas as contas: o caixa escolhido no cabeçalho não muda o que ela mostra (lá aparece "Todas as contas"; o caixa volta nas outras telas). Com mais de uma conta, a faixa **Por conta** no topo mostra o risco de cada conta e quanto das metas está nela, e cada meta diz de qual conta sai e para qual vai.
 - **O topo** da tela, logo abaixo do título, mostra três números: o **risco do caixa** (o nível e para quantos dias de gastos dá no dia mais apertado), quanto já está **nas metas** e quanto **dá para guardar a mais** por mês. Embaixo, a frase do dia mais apertado e o **mês a mês** em barras: cada barra é quanto sobra no dia mais apertado do mês (mais alta, mais folga) e a cor é o nível.
 - O resto fica em seções que abrem e fecham pelo título (a seta): **Suas metas**, **Guardar mais** (quanto cabe por mês, a reserva de emergência e as sugestões), **Pela frente** (contas grandes e o simulador) e **Histórico do ano** (as sobras; começa fechada). Fechada, a seção ainda mostra a conclusão numa linha.
 - **Ver uma meta**: clique em qualquer parte do card (ou em **Ver extrato**) para abrir o extrato dela.

@@ -16,8 +16,8 @@ interface LinhaDiaProps {
   dia: DiaProjetado
   ehHoje: boolean
   categorias: Map<string, Categoria>
-  onEditar: (lancamentoId: string) => void
-  onExcluir: (lancamentoId: string) => void
+  onEditar: (lancamentoId: string, data?: DataISO) => void
+  onExcluir: (lancamentoId: string, data?: DataISO) => void
   onMudarDia: (data: DataISO, item?: ItemDoDia) => void
   onAdicionar: (data: DataISO) => void
   comEconomia: boolean
@@ -137,22 +137,21 @@ export function LinhaDia({
       <PopoverContent
         side={lado}
         align="start"
-        className="w-80 rounded-none border-2 border-contorno p-4 shadow-bloco-lg ring-0"
+        className="w-[22rem] max-w-[calc(100vw-2rem)] rounded-none border-2 border-contorno p-4 shadow-bloco-lg ring-0"
         onInteractOutside={(e) => {
           if (linhaRef.current?.contains(e.target as Node)) e.preventDefault()
         }}
       >
         <DetalheDia
           dia={dia}
-          nivel={nivel}
           categorias={categorias}
-          onEditar={(id) => {
+          onEditar={(id, data) => {
             setAberto(false)
-            onEditar(id)
+            onEditar(id, data)
           }}
-          onExcluir={(id) => {
+          onExcluir={(id, data) => {
             setAberto(false)
-            onExcluir(id)
+            onExcluir(id, data)
           }}
           onMudarDia={(item) => {
             setAberto(false)

@@ -7,12 +7,10 @@ import type { Aporte } from '@/features/economias/utils/aportes'
 import { semExcecaoNoDia, semMudancaDeDia } from '@/features/lancamentos/utils/excecoes'
 import { valorNoDia, type Lancamento } from '@/features/lancamentos/model/lancamento'
 import { ocorreEm, type DiaProjetado, type MovimentoTransferencia, type Ocorrencia } from '@/features/projecao/utils/projecao'
-import { SeloRisco } from '@/features/risco/components/SeloRisco'
-import { NIVEL, type NivelRisco } from '@/features/risco/utils/risco'
 import { PontoCor } from '@/shared/components/PontoCor'
 import { deDataISO, diaDoCalendario, formatarData, formatarDiaMes, nomeDoDiaDaSemana, type DataISO } from '@/shared/lib/datas'
 import { formatarBRL } from '@/shared/lib/dinheiro'
-import { BOTAO, VALOR_SALDO } from '@/shared/lib/estilos'
+import { BOTAO } from '@/shared/lib/estilos'
 import { cn } from '@/shared/lib/utils'
 import { Badge } from '@/shared/ui/badge'
 import { Button } from '@/shared/ui/button'
@@ -29,23 +27,22 @@ export interface ItemDoDia {
 interface DetalheDiaProps {
   dia: DiaProjetado
   categorias: Map<string, Categoria>
-  /** Abre a edição do lançamento que gerou a ocorrência. */
-  onEditar: (lancamentoId: string) => void
-  /** Pede a confirmação para excluir o lançamento que gerou a ocorrência. */
-  onExcluir: (lancamentoId: string) => void
+  /** Abre o extrato do lançamento que gerou a ocorrência; `data` é a data original da vez. */
+  onEditar: (lancamentoId: string, data: DataISO) => void
+  /** Pede a confirmação para excluir o lançamento (ou só esta vez, no recorrente); `data` é a data original da vez. */
+  onExcluir: (lancamentoId: string, data: DataISO) => void
   /** Leva lançamentos deste dia para outro (com o item clicado já marcado) ou muda o valor de um recorrente só nele. */
   onMudarDia: (item?: ItemDoDia) => void
   /** Abre um lançamento novo já com a data deste dia. */
   onAdicionar: () => void
-  /** Risco do caixa no dia; null sem risco (benefício, dia fora do cálculo). */
-  nivel?: NivelRisco | null
 }
 
 /**
  * Conteúdo do popover: lançamentos de um dia da planilha.
- * Recorrentes pulados no dia ou levados para outro aparecem riscados, para poder voltar.
+ * Recorrentes pulados no dia ou levados para outro aparecem riscados, para poder voltar. O saldo e o risco do dia
+ * ficam só na linha da tabela.
  */
-export function DetalheDia({ dia, categorias, onEditar, onExcluir, onMudarDia, onAdicionar, nivel = null }: DetalheDiaProps) {
+export function DetalheDia({ dia, categorias, onEditar, onExcluir, onMudarDia, onAdicionar }: DetalheDiaProps) {
   const { lancamentos } = useVisao()
   const { estado, dispatch } = useFinancas()
   const caixas = new Map(estado.caixas.map((c) => [c.id, c]))
@@ -96,8 +93,8 @@ export function DetalheDia({ dia, categorias, onEditar, onExcluir, onMudarDia, o
                 }
                 categoria={categorias.get(o.categoriaId) ?? CATEGORIA_DESCONHECIDA}
                 normal={normalDoDia(l, data)}
-                onEditar={() => onEditar(o.lancamentoId)}
-                onExcluir={() => onExcluir(o.lancamentoId)}
+                onEditar={() => onEditar(o.lancamentoId, data)}
+                onExcluir={() => onExcluir(o.lancamentoId, data)}
                 onMudarDia={() => onMudarDia({ lancamentoId: o.lancamentoId, de: o.movidaDe })}
               />
             )
@@ -120,8 +117,8 @@ export function DetalheDia({ dia, categorias, onEditar, onExcluir, onMudarDia, o
                 key={`${m.lancamentoId}-${m.sentido}-${m.movidaDe ?? ''}`}
                 movimento={m}
                 normal={normalDoDia(porId.get(m.lancamentoId), m.movidaDe ?? dia.data)}
-                onEditar={() => onEditar(m.lancamentoId)}
-                onExcluir={() => onExcluir(m.lancamentoId)}
+                onEditar={() => onEditar(m.lancamentoId, m.movidaDe ?? dia.data)}
+                onExcluir={() => onExcluir(m.lancamentoId, m.movidaDe ?? dia.data)}
                 onMudarDia={() => onMudarDia({ lancamentoId: m.lancamentoId, de: m.movidaDe })}
               />
             ),
@@ -138,27 +135,8 @@ export function DetalheDia({ dia, categorias, onEditar, onExcluir, onMudarDia, o
         </ul>
       )}
 
-      {dia.saldoCentavos !== null && (
-        <div className="flex shrink-0 justify-between border-t-2 border-contorno pt-3 font-semibold">
-          <span>Saldo do dia</span>
-          <span className={cn('tabular-nums', VALOR_SALDO, dia.saldoCentavos < 0 && 'text-negativo')}>
-            {formatarBRL(dia.saldoCentavos)}
-          </span>
-        </div>
-      )}
-
-      {nivel && (
-        <p
-          className="flex shrink-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground"
-          title={NIVEL[nivel].significado}
-        >
-          Caixa no dia: <SeloRisco nivel={nivel} />{' '}
-          {quantidade > 5 ? <span className="sr-only">{NIVEL[nivel].significado}</span> : <span>{NIVEL[nivel].significado}</span>}
-        </p>
-      )}
-
       {dia.noCalculo && (
-        <div className="mt-1 flex shrink-0 gap-2">
+        <div className="mt-1 flex shrink-0 gap-2 border-t-2 border-contorno pt-3">
           <Button variant="outline" className={cn(BOTAO, 'flex-1 px-2')} onClick={onAdicionar}>
             <Plus aria-hidden className="size-6" />
             {lancados > 0 ? 'Adicionar' : 'Adicionar lançamento'}
@@ -399,7 +377,12 @@ function ItemFatura({
           <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
             <ArrowLeftRight aria-hidden className="size-3 text-foreground" />
             {entrada ? `Paga por ${outro}` : 'Fatura do cartão'} · fechou em {fechou}
-            {pago !== undefined && <SituacaoPagamento pago={pago} />}
+            {pago !== undefined && (
+              <>
+                {' · '}
+                <SituacaoPagamento pago={pago} />
+              </>
+            )}
           </span>
         </span>
         <span className="shrink-0 tabular-nums">
@@ -478,16 +461,20 @@ function ItemOcorrencia({
             <span className="sr-only">Ver o extrato de </span>
             {ocorrencia.descricao}
           </span>
-          <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <PontoCor cor={categoria.cor} />
-            {categoria.nome}
-            {!entrada && (
-              <Badge variant="outline" className="h-4 px-1 text-[0.6rem]">
-                {ocorrencia.natureza === 'fixa' ? 'fixa' : 'variável'}
-              </Badge>
-            )}
-            {ocorrencia.movidaDe && <span>· era dia {formatarDiaMes(ocorrencia.movidaDe)}</span>}
-            {pagamento && <SituacaoPagamento pago={pagamento.pago} />}
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-foreground">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <PontoCor cor={categoria.cor} />
+              <span className="truncate">{categoria.nome}</span>
+            </span>
+            <span className="flex items-center gap-1.5 whitespace-nowrap">
+              {!entrada && (
+                <Badge variant="outline" className="h-4 px-1 text-[0.6rem]">
+                  {ocorrencia.natureza === 'fixa' ? 'fixa' : 'variável'}
+                </Badge>
+              )}
+              {ocorrencia.movidaDe && <span>era dia {formatarDiaMes(ocorrencia.movidaDe)}</span>}
+              {pagamento && <SituacaoPagamento pago={pagamento.pago} />}
+            </span>
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
@@ -528,5 +515,5 @@ function MarcaPago({ descricao, pago, onMarcar }: { descricao: string; pago: boo
 
 /** "pago" ou "a pagar" na linha de baixo do item. */
 function SituacaoPagamento({ pago }: { pago: boolean }) {
-  return <span className={cn(pago ? 'font-semibold text-foreground' : '')}>· {pago ? 'pago' : 'a pagar'}</span>
+  return <span className={cn(pago && 'font-semibold text-foreground')}>{pago ? 'pago' : 'a pagar'}</span>
 }

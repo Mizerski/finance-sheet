@@ -39,7 +39,7 @@ export interface RascunhoLancamento {
   excecoes: Record<DataISO, number>
   /** Vezes que aconteceram em outro dia (data original → nova), mudadas na planilha; só valem no recorrente. */
   movidas: Record<DataISO, DataISO>
-  /** Entra na lista "A pagar"; null = segue o padrão (`lembraDePagar`: saída fixa). */
+  /** Entra na lista "A pagar"; null = segue o padrão (`lembraDePagar`: saída fixa ou com data futura). */
   lembrarDePagar: boolean | null
   /** Desde quando entra na lista: o que estava salvo ou, ao ligar agora, o 1º dia do mês atual. */
   lembrarDesde: DataISO
@@ -84,9 +84,13 @@ export function rascunhoVazio(data: DataISO, caixaId: string): RascunhoLancament
   }
 }
 
-/** Se vai para a lista "A pagar": a escolha da pessoa ou, sem ela, toda saída fixa. Só em saídas. */
-export function lembraDePagar(r: RascunhoLancamento): boolean {
-  return r.tipo === 'saida' && (r.lembrarDePagar ?? r.natureza === 'fixa')
+/**
+ * Se vai para a lista "A pagar": a escolha da pessoa ou, sem ela, toda saída fixa e toda saída única marcada para
+ * depois de hoje (a de hoje ou de antes, em geral, já foi paga). Só em saídas.
+ */
+export function lembraDePagar(r: RascunhoLancamento, hoje: DataISO = paraDataISO(new Date())): boolean {
+  if (r.tipo !== 'saida') return false
+  return r.lembrarDePagar ?? (r.natureza === 'fixa' || (r.recorrencia === 'unica' && !!r.data && r.data > hoje))
 }
 
 export function rascunhoDe(l: Lancamento, hoje: DataISO): RascunhoLancamento {

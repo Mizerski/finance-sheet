@@ -60,6 +60,13 @@ interface Edicao {
   data?: DataISO
 }
 
+/** Lançamento aberto pelo dia da planilha (extrato ou exclusão); `data` é a data original da vez clicada. */
+interface VezAberta {
+  aberto: boolean
+  lancamento?: Lancamento
+  data?: DataISO
+}
+
 const contarLancamentos = (n: number) => `${n} ${n === 1 ? 'lançamento' : 'lançamentos'}`
 
 /** Efeito de um lançamento no saldo da visão: transferência só conta o lado que cai nos caixas dela. */
@@ -81,8 +88,8 @@ export function PlanilhaPage() {
   const search = useSearch({ from: '/' })
   const navigate = useNavigate({ from: '/' })
   const [edicao, setEdicao] = useState<Edicao>({ aberto: false })
-  const [exclusao, setExclusao] = useState<{ aberto: boolean; lancamento?: Lancamento }>({ aberto: false })
-  const [extrato, setExtrato] = useState<{ aberto: boolean; lancamento?: Lancamento }>({ aberto: false })
+  const [exclusao, setExclusao] = useState<VezAberta>({ aberto: false })
+  const [extrato, setExtrato] = useState<VezAberta>({ aberto: false })
   const [mudancaNoDia, setMudancaNoDia] = useState<MudancaNoDia>({ aberto: false })
   const [editandoSaldo, setEditandoSaldo] = useState(false)
   const [conferindo, setConferindo] = useState(false)
@@ -113,14 +120,14 @@ export function PlanilhaPage() {
   )
 
   /** Clicar num lançamento do dia abre o extrato dele; editar fica no botão do extrato. */
-  const editar = (lancamentoId: string) => {
+  const editar = (lancamentoId: string, data?: DataISO) => {
     const lancamento = estado.lancamentos.find((l) => l.id === lancamentoId)
-    if (lancamento) setExtrato({ aberto: true, lancamento })
+    if (lancamento) setExtrato({ aberto: true, lancamento, data })
   }
 
-  const excluir = (lancamentoId: string) => {
+  const excluir = (lancamentoId: string, data?: DataISO) => {
     const lancamento = estado.lancamentos.find((l) => l.id === lancamentoId)
-    if (lancamento) setExclusao({ aberto: true, lancamento })
+    if (lancamento) setExclusao({ aberto: true, lancamento, data })
   }
 
   const mudarDia = (data: DataISO, item?: ItemDoDia) => setMudancaNoDia({ aberto: true, data, ...item })
@@ -298,13 +305,14 @@ export function PlanilhaPage() {
         }}
         onExcluir={(lancamento) => {
           setExtrato((e) => ({ ...e, aberto: false }))
-          setExclusao({ aberto: true, lancamento })
+          setExclusao({ aberto: true, lancamento, data: extrato.data })
         }}
       />
 
       <ExcluirLancamento
         aberto={exclusao.aberto}
         lancamento={exclusao.lancamento}
+        data={exclusao.data}
         onOpenChange={(aberto) => setExclusao((e) => ({ ...e, aberto }))}
       />
 
