@@ -1,6 +1,6 @@
 [package]
 name = "projecao-financeira"
-version = "0.8.1"
+version = "0.8.2"
 description = "Controle e projeção financeira dia a dia"
 authors = ["Mizerski"]
 license = ""
