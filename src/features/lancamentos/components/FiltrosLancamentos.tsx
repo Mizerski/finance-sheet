@@ -117,7 +117,7 @@ function CampoBusca({ valor, onChange }: { valor: string; onChange: (q: string) 
       <Input
         id={ID_BUSCA}
         type="search"
-        aria-label="Buscar lançamento pela descrição"
+        aria-label="Buscar lançamento pela descrição ou nota"
         placeholder="Buscar lançamento"
         value={texto}
         onChange={(e) => alterar(e.target.value)}

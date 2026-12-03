@@ -7,7 +7,7 @@ export interface FiltrosLancamento {
   /** Só os lançamentos que acontecem entre `de` e `ate` (as duas datas juntas, como no Dashboard). */
   de?: string
   ate?: string
-  /** Texto buscado na descrição. */
+  /** Texto buscado na descrição e na nota. */
   q?: string
   tipo?: TipoLancamento
   categoria?: string
@@ -94,7 +94,7 @@ export function filtrarLancamentos(
     .filter(
       (l) =>
         (!noPeriodo || noPeriodo.has(l.id)) &&
-        (!busca || normalizar(l.descricao).includes(busca)) &&
+        (!busca || normalizar(l.descricao).includes(busca) || normalizar(l.nota ?? '').includes(busca)) &&
         (!f.tipo || l.tipo === f.tipo) &&
         (!f.categoria || l.categoriaId === f.categoria) &&
         (!f.natureza || l.natureza === f.natureza) &&

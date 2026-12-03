@@ -5,6 +5,7 @@ import { useVisao } from '@/features/caixas/hooks/useVisao'
 import { CATEGORIA_DESCONHECIDA, type Categoria } from '@/features/categorias/model/categoria'
 import type { Aporte } from '@/features/economias/utils/aportes'
 import { semExcecaoNoDia, semMudancaDeDia } from '@/features/lancamentos/utils/excecoes'
+import { NotaLancamento } from '@/features/lancamentos/components/NotaLancamento'
 import { valorNoDia, type Lancamento } from '@/features/lancamentos/model/lancamento'
 import { ocorreEm, type DiaProjetado, type MovimentoTransferencia, type Ocorrencia } from '@/features/projecao/utils/projecao'
 import { PontoCor } from '@/shared/components/PontoCor'
@@ -84,6 +85,7 @@ export function DetalheDia({ dia, categorias, onEditar, onExcluir, onMudarDia, o
               <ItemOcorrencia
                 key={`${o.lancamentoId}-${o.movidaDe ?? ''}`}
                 ocorrencia={o}
+                nota={l?.nota}
                 pagamento={
                   pagamento && {
                     ...pagamento,
@@ -430,6 +432,7 @@ function ItemMetaDeOutraConta({ movimento: m }: { movimento: MovimentoTransferen
 
 function ItemOcorrencia({
   ocorrencia,
+  nota,
   categoria,
   pagamento,
   normal,
@@ -438,6 +441,7 @@ function ItemOcorrencia({
   onMudarDia,
 }: {
   ocorrencia: Ocorrencia
+  nota?: string
   categoria: Pick<Categoria, 'nome' | 'cor'>
   /** Na lista "A pagar": se já foi paga e como marcar. Ausente = fora da lista. */
   pagamento?: { pago: boolean; onMarcar: (pago: boolean) => void } | null
@@ -476,6 +480,7 @@ function ItemOcorrencia({
               {pagamento && <SituacaoPagamento pago={pagamento.pago} />}
             </span>
           </span>
+          <NotaLancamento nota={nota} className="text-xs" />
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           <Pencil

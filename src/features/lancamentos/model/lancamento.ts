@@ -33,6 +33,8 @@ export interface Lancamento {
   tagId?: string
   /** Pasta em que aparece na tela de lançamentos (ausente = sem pasta). */
   pastaId?: string
+  /** Observação livre da pessoa ("comprei no Outback"), sem efeito no cálculo (ausente = sem nota). */
+  nota?: string
   /** Na transferência, diz em que coluna de saída ela aparece na planilha da conta de origem. */
   natureza: Natureza
   recorrencia: Recorrencia

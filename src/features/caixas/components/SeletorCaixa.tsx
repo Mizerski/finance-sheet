@@ -18,6 +18,7 @@ import { NOME_TOTAL, rotuloDoCaixa, somaNoTotal, type Caixa } from '../model/cai
 import { resumoCurtoBeneficio, resumoCurtoCartao } from '../constants/textos'
 import { useBeneficios } from '../hooks/useBeneficio'
 import { useCartoes } from '../hooks/useCartao'
+import { BarraLimite } from './BarraLimite'
 import { useEscolherCaixa, useVisao } from '../hooks/useVisao'
 
 /** A partir deste nível, o risco aparece no próprio botão: alerta fica sempre à vista, o "tudo certo" fica na lista. */
@@ -33,6 +34,8 @@ interface Opcao {
   alerta: boolean
   saldoCentavos: number | null
   nivel: NivelRisco | null
+  /** Só no cartão com limite: o que se deve hoje e o limite, para a barra. */
+  limite?: { devendoCentavos: number; limiteCentavos: number }
 }
 
 function saldoDoDia(projecoes: Projecao[] | undefined, hoje: DataISO): number | null {
@@ -87,8 +90,18 @@ function useOpcoes(): { total: Opcao; contas: Opcao[]; beneficios: Opcao[]; cart
       cartoes: caixas
         .filter((c) => c.tipo === 'cartao')
         .map((c) => {
-          const { texto, alerta } = resumoCurtoCartao(c, resumoPorCartao.get(c.id) ?? null)
-          return { caixa: c, nome: c.nome, detalhe: texto, alerta, saldoCentavos: saldoDoDia(porCaixa.get(c.id), hoje), nivel: null }
+          const resumo = resumoPorCartao.get(c.id) ?? null
+          const { texto, alerta } = resumoCurtoCartao(c, resumo)
+          const limiteCentavos = c.cartao?.limiteCentavos
+          return {
+            caixa: c,
+            nome: c.nome,
+            detalhe: texto,
+            alerta,
+            saldoCentavos: saldoDoDia(porCaixa.get(c.id), hoje),
+            nivel: null,
+            ...(resumo && limiteCentavos !== undefined && { limite: { devendoCentavos: resumo.devendoCentavos, limiteCentavos } }),
+          }
         }),
     }
   }, [caixas, porCaixa, todos, riscos, beneficios, cartoes, hoje])
@@ -231,7 +244,7 @@ interface ItemCaixaProps {
 
 /** Linha da lista: número do atalho em bloco (preto no escolhido), nome, detalhe, saldo de hoje e risco. */
 function ItemCaixa({ opcao, tecla, ativo, onEscolher, children }: ItemCaixaProps) {
-  const { nome, detalhe, alerta, saldoCentavos, nivel } = opcao
+  const { nome, detalhe, alerta, saldoCentavos, nivel, limite } = opcao
   return (
     <li>
       <button
@@ -257,6 +270,7 @@ function ItemCaixa({ opcao, tecla, ativo, onEscolher, children }: ItemCaixaProps
           <span className={cn('truncate text-[0.7rem]', alerta ? 'font-semibold text-negativo' : 'text-muted-foreground')}>
             {detalhe}
           </span>
+          {limite && <LimiteDoCartao {...limite} />}
         </span>
         <span className="flex flex-col items-end gap-1">
           <span
@@ -272,5 +286,18 @@ function ItemCaixa({ opcao, tecla, ativo, onEscolher, children }: ItemCaixaProps
         </span>
       </button>
     </li>
+  )
+}
+
+/** Barra do limite do cartão na lista, com quanto ainda está livre (ou quanto passou). */
+function LimiteDoCartao({ devendoCentavos, limiteCentavos }: { devendoCentavos: number; limiteCentavos: number }) {
+  const livre = limiteCentavos - devendoCentavos
+  return (
+    <span className="mt-0.5 flex items-center gap-2">
+      <BarraLimite devendoCentavos={devendoCentavos} limiteCentavos={limiteCentavos} className="flex-1" />
+      <span className={cn('shrink-0 text-[0.7rem] tabular-nums', livre < 0 ? 'font-semibold text-negativo' : 'text-muted-foreground')}>
+        <span className={VALOR_SALDO}>{formatarBRL(Math.abs(livre))}</span> {livre < 0 ? 'a mais' : 'livre'}
+      </span>
+    </span>
   )
 }

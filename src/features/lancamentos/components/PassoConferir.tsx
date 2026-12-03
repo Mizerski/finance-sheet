@@ -106,6 +106,11 @@ export function PassoConferir({ lancamento: l, simulados, substitui, onMudar }: 
             </span>
           </LinhaConferir>
         )}
+        {l.nota && (
+          <LinhaConferir rotulo="Nota" onMudar={() => onMudar('quando')}>
+            <span className="italic [overflow-wrap:anywhere]">“{l.nota}”</span>
+          </LinhaConferir>
+        )}
       </ListaConferir>
 
       <EfeitoNoCaixa simulados={simulados === undefined ? [l] : simulados} substitui={substitui} tipo={l.tipo} caixaId={l.caixaId} />
