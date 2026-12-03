@@ -1,5 +1,5 @@
 import { somarDias, type DataISO } from '@/shared/lib/datas'
-import type { Lancamento } from '../model/lancamento'
+import { mesmaRecorrencia, valorNoDia, type Lancamento } from '../model/lancamento'
 
 /** Recorrente que já aconteceu antes de `hoje` e ainda não terminou. */
 export function recorrenteEmAndamento(l: Lancamento, hoje: DataISO): boolean {
@@ -16,7 +16,7 @@ export function mudaOcorrencias(original: Lancamento, editado: Lancamento): bool
     original.categoriaId !== editado.categoriaId ||
     (original.tagId ?? '') !== (editado.tagId ?? '') ||
     original.natureza !== editado.natureza ||
-    JSON.stringify(original.recorrencia) !== JSON.stringify(editado.recorrencia)
+    !mesmaRecorrencia(original.recorrencia, editado.recorrencia)
   )
 }
 
@@ -27,18 +27,25 @@ export function validarVigencia(original: Lancamento, aPartirDe: DataISO): strin
 
 /**
  * Edição só a partir de `aPartirDe`: o original termina na véspera e a versão editada (`novoId`) começa nesse dia.
- * Se a data não passa do início do original, vale a edição inteira.
+ * Se a data não passa do início do original, vale a edição inteira. A vez de depois que foi levada para antes de
+ * `aPartirDe` (paga adiantada) já aconteceu: fica na versão nova, que esconde o dia original, mas com o valor antigo.
  */
 export function dividirEm(original: Lancamento, editado: Lancamento, aPartirDe: DataISO, novoId: string): Lancamento[] {
   if (original.inicio && aPartirDe <= original.inicio) return [editado]
   const antes = (data: DataISO) => data < aPartirDe
   const depois = (data: DataISO) => data >= aPartirDe
   const antigo = comMovidas(comExcecoes({ ...original, fim: somarDias(aPartirDe, -1) }, antes), antes)
-  const novo =
-    editado.recorrencia.tipo === 'unica'
-      ? { ...editado, id: novoId }
-      : comMovidas(comExcecoes({ ...editado, id: novoId, inicio: aPartirDe }, depois), depois)
-  return [antigo, novo]
+  if (editado.recorrencia.tipo === 'unica') return [antigo, { ...editado, id: novoId }]
+  const novo = comMovidas(comExcecoes({ ...editado, id: novoId, inicio: aPartirDe }, depois), depois)
+  const adiantadas = Object.entries(novo.movidas ?? {}).filter(([, para]) => para < aPartirDe)
+  if (adiantadas.length === 0) return [antigo, novo]
+  const excecoes = { ...novo.excecoes }
+  for (const [de] of adiantadas) {
+    const valor = valorNoDia(original, de)
+    if (valor === novo.valorCentavos) delete excecoes[de]
+    else excecoes[de] = valor
+  }
+  return [antigo, comExcecoes({ ...novo, excecoes }, () => true)]
 }
 
 /** Só as mudanças de dia cuja data original passa no filtro; sem nenhuma, sem o campo. */
