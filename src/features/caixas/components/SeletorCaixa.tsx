@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useRouterState } from '@tanstack/react-router'
 import { ChevronDown, Settings2 } from '@/shared/ui/icones'
 import { useProjecoesDosCaixas } from '@/features/projecao/hooks/useProjecoesDosCaixas'
 import type { Projecao } from '@/features/projecao/utils/projecao'
@@ -97,13 +97,17 @@ function useOpcoes(): { total: Opcao; contas: Opcao[]; beneficios: Opcao[]; cart
 /**
  * Escolha do caixa das telas, ao lado do saldo. Só com 2 ou mais caixas ativos.
  * Alerta de outro caixa também aparece no botão, num triângulo vermelho.
+ * Em Economias, que mostra todas as contas juntas, vira um bloco parado dizendo isso (o caixa escolhido volta nas
+ * outras telas).
  */
 export function SeletorCaixa({ className }: { className?: string }) {
   const { caixas, caixa } = useVisao()
   const escolher = useEscolherCaixa()
   const [aberto, setAberto] = useState(false)
   const { total, contas, beneficios, cartoes, noTotal } = useOpcoes()
+  const emEconomias = useRouterState({ select: (s) => s.location.pathname === '/economias' })
   if (caixas.length < 2) return null
+  if (emEconomias) return <TodasAsContas caixas={contas.flatMap((o) => o.caixa ?? [])} className={className} />
 
   const opcoes = [total, ...contas, ...beneficios, ...cartoes]
   const atual = opcoes.find((o) => o.caixa?.id === caixa?.id) ?? total
@@ -181,6 +185,22 @@ export function SeletorCaixa({ className }: { className?: string }) {
         </div>
       </PopoverContent>
     </Popover>
+  )
+}
+
+/** No lugar do seletor, em Economias: todas as contas juntas, sem escolha. */
+function TodasAsContas({ caixas, className }: { caixas: Caixa[]; className?: string }) {
+  return (
+    <span
+      className={cn(
+        'flex h-9 min-w-0 shrink items-center gap-2 border-2 border-contorno bg-muted px-2.5 text-xs font-semibold tracking-[0.06em] uppercase',
+        className,
+      )}
+      title="Economias mostra todas as contas juntas. O caixa escolhido volta nas outras telas."
+    >
+      <PontosDoTotal caixas={caixas} />
+      <span className="truncate">Todas as contas</span>
+    </span>
   )
 }
 

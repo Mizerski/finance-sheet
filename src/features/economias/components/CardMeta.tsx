@@ -19,6 +19,8 @@ interface CardMetaProps {
   principal?: boolean
   resumo: ResumoMeta
   hoje: DataISO
+  /** Nome da conta da meta, só quando há mais de uma conta. */
+  origem?: string
   /** Nome da conta que recebe os aportes, quando o dinheiro vai para outra conta. */
   destino?: string
   /** Clique em qualquer parte do card (fora dos botões): abre o extrato da meta. */
@@ -38,6 +40,7 @@ export function CardMeta({
   principal,
   resumo,
   hoje,
+  origem,
   destino,
   onVer,
   onEditar,
@@ -102,7 +105,22 @@ export function CardMeta({
                 )
               )}
               {meta.prazo && <> · até {formatarMesAno(meta.prazo, 'curto')}</>}
-              {destino && <> · vai para {destino}</>}
+              {origem && destino ? (
+                <>
+                  {' '}
+                  · de <span className="font-semibold text-foreground">{origem}</span> para{' '}
+                  <span className="font-semibold text-foreground">{destino}</span>
+                </>
+              ) : destino ? (
+                <> · vai para {destino}</>
+              ) : (
+                origem && (
+                  <>
+                    {' '}
+                    · separado em <span className="font-semibold text-foreground">{origem}</span>
+                  </>
+                )
+              )}
             </p>
           </div>
           <div className="flex shrink-0">

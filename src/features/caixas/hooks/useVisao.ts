@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useContext, useMemo } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import type { MetaEconomia } from '@/features/economias/model/meta'
 import type { Lancamento } from '@/features/lancamentos/model/lancamento'
@@ -6,6 +6,7 @@ import { useProjecoesDosCaixas } from '@/features/projecao/hooks/useProjecoesDos
 import type { Projecao } from '@/features/projecao/utils/projecao'
 import type { DataISO } from '@/shared/lib/datas'
 import { useFinancas } from '@/store/context/financas-context'
+import { VisaoTotalContext } from '../context/visao-total-context'
 import { caixasAtivos, caixasNoTotal, configPadrao, ehContaCorrente, primeiraConta, primeiraData, type Caixa } from '../model/caixa'
 
 /** O que as telas mostram: um caixa escolhido em `?caixa=` ou o Total. */
@@ -20,7 +21,7 @@ export interface Visao {
   lancamentos: Lancamento[]
   /** Lista da tela de Lançamentos: do caixa escolhido ou, no Total, de todos os caixas. */
   lancamentosDaLista: Lancamento[]
-  /** Metas dos caixas da visão. */
+  /** Metas dos caixas da visão; com `VisaoTotalContext`, as de todos os caixas ativos. */
   metas: MetaEconomia[]
   /** Projeção de todos os anos navegáveis: do caixa escolhido ou a soma do Total. */
   projecoes: Projecao[]
@@ -51,10 +52,12 @@ function projecoesDoRelatorio(projecoes: Projecao[]): Projecao[] {
 /** Ids dos itens em texto, para memorizar filtros pelo conteúdo e não pela lista recriada a cada render. */
 const chave = (caixas: Caixa[]) => caixas.map((c) => c.id).join(',')
 
-/** O caixa escolhido na URL, se existir e estiver ativo. */
+/** O caixa escolhido na URL, se existir e estiver ativo; null dentro de `VisaoTotalContext`. */
 export function useCaixaEscolhido(): Caixa | null {
   const { estado } = useFinancas()
   const { caixa: id } = useSearch({ from: '__root__' })
+  const soTotal = useContext(VisaoTotalContext)
+  if (soTotal) return null
   return estado.caixas.find((c) => c.id === id && !c.arquivado) ?? null
 }
 
@@ -63,6 +66,7 @@ export function useVisao(): Visao {
   const { estado } = useFinancas()
   const { porCaixa, todos } = useProjecoesDosCaixas()
   const caixa = useCaixaEscolhido()
+  const soTotal = useContext(VisaoTotalContext)
   const { caixas: todosOsCaixas, lancamentos, metas } = estado
 
   const caixas = useMemo(() => caixasAtivos(todosOsCaixas), [todosOsCaixas])
@@ -73,11 +77,12 @@ export function useVisao(): Visao {
   const daVisao = useMemo(() => {
     const doCaixa = new Set(ids.split(','))
     const tudo = todosOsCaixas.length === 1 && doCaixa.has(todosOsCaixas[0].id)
+    const comMeta = soTotal ? new Set(caixas.map((c) => c.id)) : doCaixa
     return {
       lancamentos: tudo ? lancamentos : lancamentos.filter((l) => doCaixa.has(l.caixaId)),
-      metas: tudo ? metas : metas.filter((m) => doCaixa.has(m.caixaId)),
+      metas: tudo ? metas : metas.filter((m) => comMeta.has(m.caixaId)),
     }
-  }, [ids, todosOsCaixas, lancamentos, metas])
+  }, [ids, soTotal, caixas, todosOsCaixas, lancamentos, metas])
 
   const lancamentosDaLista = useMemo(
     () => (caixa ? lancamentos.filter((l) => l.caixaId === caixa.id || l.caixaDestinoId === caixa.id) : lancamentos),

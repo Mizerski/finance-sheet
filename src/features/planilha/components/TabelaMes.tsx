@@ -32,8 +32,8 @@ interface TabelaMesProps {
   hoje: DataISO
   categorias: Map<string, Categoria>
   /** Abre a edição de um lançamento a partir do popover do dia. */
-  onEditar: (lancamentoId: string) => void
-  onExcluir: (lancamentoId: string) => void
+  onEditar: (lancamentoId: string, data?: DataISO) => void
+  onExcluir: (lancamentoId: string, data?: DataISO) => void
   /** Leva para outro dia o que estava no dia clicado (ou muda o valor de um recorrente só nele). */
   onMudarDia: (data: DataISO, item?: ItemDoDia) => void
   /** Abre um lançamento novo na data do dia clicado. */

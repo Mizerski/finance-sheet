@@ -1,19 +1,30 @@
 import type { ReactNode } from 'react'
+import type { Caixa } from '@/features/caixas/model/caixa'
 import { COR_RISCO } from '@/features/risco/constants/cores'
 import { DinheiroForte, Forte } from '@/features/risco/components/Destaques'
 import { FaixaMeses } from '@/features/risco/components/FaixaMeses'
+import { SeloRisco } from '@/features/risco/components/SeloRisco'
 import { LegendaCompleta } from '@/features/risco/components/LegendaRisco'
 import { ConselhoRisco, FraseDiaApertado } from '@/features/risco/components/MensagemRisco'
 import type { RiscoDaVisao } from '@/features/risco/utils/risco-por-conta'
-import { diasDeGastos, NIVEL, textoDias } from '@/features/risco/utils/risco'
+import { diasDeGastos, NIVEL, textoDias, type NivelRisco } from '@/features/risco/utils/risco'
 import { Ajuda } from '@/shared/components/Ajuda'
 import { CaixaDestaque } from '@/shared/components/CaixaDestaque'
 import { Forma } from '@/shared/components/Forma'
+import { PontoCor } from '@/shared/components/PontoCor'
 import { formatarMesAno } from '@/shared/lib/datas'
 import { formatarBRL } from '@/shared/lib/dinheiro'
 import { CARD, ROTULO, VALOR_DESTAQUE } from '@/shared/lib/estilos'
 import { cn } from '@/shared/lib/utils'
 import { Card } from '@/shared/ui/card'
+
+/** Uma conta na faixa "Por conta": o risco dela e quanto das metas está nela. */
+export interface ResumoDaConta {
+  caixa: Caixa
+  /** null sem risco (investimento, ou conta sem dias no período). */
+  nivel: NivelRisco | null
+  guardadoCentavos: number
+}
 
 interface ResumoEconomiasProps {
   /** null sem conta para medir (nenhuma conta corrente no total). */
@@ -26,11 +37,14 @@ interface ResumoEconomiasProps {
   porMesCentavos: number | null
   /** Quanto dá para guardar a mais por mês sem piorar o risco. */
   guardarSemPiorarCentavos: number | null
+  /** Cada conta, quando há mais de uma (vazio esconde a faixa "Por conta"). */
+  contas: ResumoDaConta[]
 }
 
 /**
  * O topo de Economias, junto do título: o risco do caixa, quanto já está nas metas e quanto ainda dá para guardar,
- * em números grandes; embaixo, a frase do dia mais apertado e o mês a mês em barras.
+ * em números grandes; com mais de uma conta, cada uma com o risco e o guardado nela; embaixo, a frase do dia mais
+ * apertado e o mês a mês em barras.
  */
 export function ResumoEconomias({
   risco,
@@ -38,6 +52,7 @@ export function ResumoEconomias({
   alvoCentavos,
   porMesCentavos,
   guardarSemPiorarCentavos,
+  contas,
 }: ResumoEconomiasProps) {
   return (
     <Card className={cn(CARD, 'overflow-hidden')}>
@@ -64,6 +79,8 @@ export function ResumoEconomias({
         </Celula>
       </div>
 
+      {contas.length > 0 && <PorConta contas={contas} />}
+
       {risco && (
         <div className="grid gap-4 border-t-2 border-contorno px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
           <CaixaDestaque fundo={COR_RISCO[risco.nivel].suave} faixa={COR_RISCO[risco.nivel].faixa}>
@@ -83,6 +100,41 @@ export function ResumoEconomias({
         </div>
       )}
     </Card>
+  )
+}
+
+/** Faixa com uma célula por conta: nome, risco e quanto das metas está nela. */
+function PorConta({ contas }: { contas: ResumoDaConta[] }) {
+  return (
+    <div className="border-t-2 border-contorno">
+      <p className={cn(ROTULO, 'border-b border-border bg-muted px-4 py-1.5 text-muted-foreground sm:px-5')}>Por conta</p>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
+        {contas.map(({ caixa, nivel, guardadoCentavos }) => (
+          <li key={caixa.id} className="-mb-px -mr-px flex min-w-0 flex-col gap-1 border-r border-b border-border px-4 py-2.5 sm:px-5">
+            <span className="flex min-w-0 items-center justify-between gap-2">
+              <span className="flex min-w-0 items-center gap-1.5 text-sm font-semibold">
+                <PontoCor cor={caixa.cor} className="rounded-full" />
+                <span className="truncate">{caixa.nome}</span>
+              </span>
+              {nivel ? (
+                <SeloRisco nivel={nivel} curto />
+              ) : (
+                <span className="shrink-0 text-xs text-muted-foreground">{caixa.investimento ? 'Investimento' : 'Sem risco'}</span>
+              )}
+            </span>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {guardadoCentavos > 0 ? (
+                <>
+                  <span className="font-semibold text-economia">{formatarBRL(guardadoCentavos)}</span> das metas
+                </>
+              ) : (
+                'Nada das metas aqui'
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -114,7 +166,9 @@ function Risco({ risco }: { risco: RiscoDaVisao }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5 border-b-2 border-contorno px-4 py-3 sm:px-5 md:border-r-2 md:border-b-0">
       <span className="flex items-center gap-2">
-        <span className={cn(ROTULO, 'text-muted-foreground')}>Risco do caixa{risco.caixa ? ` · ${risco.caixa.nome}` : ''}</span>
+        <span className={cn(ROTULO, 'text-muted-foreground')}>
+          {risco.caixa ? `Risco · ${risco.caixa.nome}, a mais apertada` : 'Risco do caixa'}
+        </span>
         <Ajuda titulo="Risco do caixa" largo>
           <p>Mostra quanto dinheiro sobra na sua conta, dia a dia, de hoje até {formatarMesAno(fim, 'curto')}.</p>
           <p>
