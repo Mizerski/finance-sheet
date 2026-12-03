@@ -65,6 +65,23 @@ export function valorNoDia(l: Lancamento, data: DataISO): number {
   return l.excecoes?.[data] ?? l.valorCentavos
 }
 
+/**
+ * Mesma repetição, campo a campo. Não compare com `JSON.stringify`: o `financas.json` volta com as chaves em ordem
+ * alfabética, e a mesma repetição pareceria outra.
+ */
+export function mesmaRecorrencia(a: Recorrencia, b: Recorrencia): boolean {
+  switch (a.tipo) {
+    case 'unica':
+      return b.tipo === 'unica' && a.data === b.data
+    case 'semanal':
+      return b.tipo === 'semanal' && a.diasDaSemana.join() === b.diasDaSemana.join()
+    case 'mensal':
+      return b.tipo === 'mensal' && a.diaDoMes === b.diaDoMes
+    case 'diaria':
+      return b.tipo === 'diaria' && a.apenasDiasUteis === b.apenasDiasUteis
+  }
+}
+
 export function ehTransferencia(l: Lancamento): l is Transferencia {
   return l.tipo === 'transferencia' && !!l.caixaDestinoId
 }

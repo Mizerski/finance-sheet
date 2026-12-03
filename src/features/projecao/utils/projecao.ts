@@ -246,6 +246,16 @@ interface IndiceLancamentos {
   posicao: Map<string, number>
 }
 
+/**
+ * A vez de `de` levada para `para` vale se `de` é uma vez do lançamento ou se, sendo depois do fim, foi levada para
+ * antes dele: paga adiantada antes de encerrar ("De hoje em diante"), ela já aconteceu e não some.
+ */
+function vezMovidaConta(l: Lancamento, de: DataISO, para: DataISO): boolean {
+  const passouDoFim = !!l.fim && de > l.fim
+  if (passouDoFim && para > l.fim!) return false
+  return ocorreEm(passouDoFim ? { ...l, fim: undefined } : l, diaDoCalendario(deDataISO(de)))
+}
+
 function indexar(lancamentos: Lancamento[]): IndiceLancamentos {
   const unicas = new Map<DataISO, Lancamento[]>()
   const recorrentes: Lancamento[] = []
@@ -254,7 +264,7 @@ function indexar(lancamentos: Lancamento[]): IndiceLancamentos {
     if (l.recorrencia.tipo !== 'unica') recorrentes.push(l)
     else unicas.set(l.recorrencia.data, [...(unicas.get(l.recorrencia.data) ?? []), l])
     for (const [de, para] of Object.entries(l.movidas ?? {})) {
-      if (de !== para && ocorreEm(l, diaDoCalendario(deDataISO(de)))) movidas.set(para, [...(movidas.get(para) ?? []), { l, de }])
+      if (de !== para && vezMovidaConta(l, de, para)) movidas.set(para, [...(movidas.get(para) ?? []), { l, de }])
     }
   }
   return { unicas, recorrentes, movidas, posicao: new Map(lancamentos.map((l, i) => [l.id, i])) }
