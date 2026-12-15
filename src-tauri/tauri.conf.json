@@ -35,6 +35,9 @@
       "llama/*": "llama/"
     },
     "shortDescription": "Controle e projeção financeira dia a dia",
+    "longDescription": "Veja quanto dinheiro você vai ter em cada dia, de hoje até o fim do ano. Seus dados ficam só no seu computador.",
+    "copyright": "© 2026 Mizerski",
+    "homepage": "https://github.com/Mizerski/finance-sheet",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -44,10 +47,17 @@
     ],
     "windows": {
       "nsis": {
-        "languages": ["PortugueseBR"]
+        "languages": ["PortugueseBR"],
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "instalador/nsis-cabecalho.bmp",
+        "sidebarImage": "instalador/nsis-lateral.bmp",
+        "uninstallerIcon": "icons/icon.ico",
+        "uninstallerHeaderImage": "instalador/nsis-cabecalho.bmp"
       },
       "wix": {
-        "language": "pt-BR"
+        "language": "pt-BR",
+        "bannerPath": "instalador/wix-faixa.bmp",
+        "dialogImagePath": "instalador/wix-janela.bmp"
       }
     }
   },
