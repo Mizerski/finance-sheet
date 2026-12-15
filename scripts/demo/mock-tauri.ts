@@ -6,8 +6,11 @@ import { mockIPC, mockWindows } from '@tauri-apps/api/mocks'
 import { VERSAO_DADOS } from '@/store/model/dados'
 import { dadosDemo } from './dados-demo'
 
+/** Com `localStorage['demo-vazio']`, o app abre sem dados, como na primeira vez (para ver as boas-vindas). */
+const vazio = localStorage.getItem('demo-vazio') !== null
+
 const arquivos = new Map<string, Map<string, unknown>>([
-  ['financas.json', new Map<string, unknown>([['versao', VERSAO_DADOS], ['dados', dadosDemo()]])],
+  ['financas.json', new Map<string, unknown>(vazio ? [] : [['versao', VERSAO_DADOS], ['dados', dadosDemo()]])],
   ['preferencias.json', new Map<string, unknown>([['lembrete', { ativo: true, horario: '20:00', bandeja: true }]])],
 ])
 const porRid = new Map<number, Map<string, unknown>>()
@@ -31,6 +34,13 @@ mockIPC((cmd, args) => {
     case 'plugin:store|set':
       porRid.get(Number(a.rid))!.set(String(a.key), a.value)
       return null
+    case 'plugin:dialog|save':
+      return `C:\\demo\\${String((a.options as { defaultPath?: string } | undefined)?.defaultPath ?? 'arquivo')}`
+    case 'plugin:fs|write_text_file': {
+      const salvos = ((window as unknown as { arquivosSalvos?: unknown[] }).arquivosSalvos ??= [])
+      salvos.push(args instanceof Uint8Array ? new TextDecoder().decode(args) : args)
+      return null
+    }
     case 'plugin:updater|check':
       return null
     case 'plugin:autostart|is_enabled':

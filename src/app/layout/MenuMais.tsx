@@ -1,21 +1,24 @@
-import { useContext, useState, type ComponentType, type ReactNode } from 'react'
+import { useContext, useState, type ComponentType, type ReactElement, type ReactNode } from 'react'
 import { SessaoContext } from '@/features/autenticacao/context/sessao-context'
 import { DialogBackup } from '@/features/backup/components/DialogBackup'
+import { useModoExemplo } from '@/features/boas-vindas/context/exemplo-context'
 import { DialogLembrete } from '@/features/lembrete/components/DialogLembrete'
 import { useLembrete } from '@/features/lembrete/hooks/useLembrete'
 import { useModoSimples } from '@/features/modo-simples/hooks/useModoSimples'
 import { useSaldosOcultos } from '@/features/projecao/hooks/useSaldosOcultos'
+import { DialogSobre } from '@/features/sobre/components/DialogSobre'
 import { useTema } from '@/features/tema/hooks/useTema'
 import { ControleSegmentado } from '@/shared/components/ControleSegmentado'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { BLOCO_CABECALHO, BLOCO_SOLTO, CAMADA, ROTULO } from '@/shared/lib/estilos'
 import { EH_DESKTOP } from '@/shared/lib/plataforma'
 import { cn } from '@/shared/lib/utils'
-import { Bell, BellOff, DatabaseBackup, Eye, EyeOff, Keyboard, LogOut, Menu, Moon, Sun } from '@/shared/ui/icones'
+import { VERSAO_APP } from '@/shared/lib/versao'
+import { Bell, BellOff, DatabaseBackup, Eye, EyeOff, InfoBox, Keyboard, LogOut, Menu, Moon, Shapes, Sun } from '@/shared/ui/icones'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/popover'
 import { DialogAtalhos } from '../atalhos/DialogAtalhos'
 
-type Janela = 'lembrete' | 'backup' | 'atalhos'
+type Janela = 'lembrete' | 'backup' | 'atalhos' | 'sobre'
 
 const OPCOES_TEMA = [
   {
@@ -42,26 +45,38 @@ const OPCOES_MODO = [
 ]
 
 /**
- * O que não é tela do app (modo simples, tema, ocultar saldos, lembrete, backup, atalhos, sair) fica num só botão com nome, em vez de uma fila de
+ * O que não é tela do app (modo simples, tema, ocultar saldos, lembrete, backup, atalhos, sobre, sair) fica num só botão com nome, em vez de uma fila de
  * ícones soltos que empurrava o menu para fora da tela. No celular estreito, só a palavra (o texto se entende melhor
  * que o ícone, e o seletor de caixa precisa do espaço). No desktop, o lembrete roda aqui, sempre montado.
  */
-export function MenuMais() {
-  return EH_DESKTOP ? <MenuMaisDesktop /> : <ConteudoMenuMais />
+export function MenuMais(props: AparenciaMais) {
+  return EH_DESKTOP ? <MenuMaisDesktop {...props} /> : <ConteudoMenuMais {...props} />
 }
 
-function MenuMaisDesktop() {
+interface AparenciaMais {
+  /** Botão próprio no lugar do bloco "Mais" do cabeçalho (o menu lateral tem o seu). */
+  gatilho?: ReactElement
+  /** De que lado a lista abre: embaixo (cabeçalho do celular) ou à direita (menu lateral). */
+  lado?: 'bottom' | 'right'
+}
+
+function MenuMaisDesktop(props: AparenciaMais) {
   const lembrete = useLembrete()
-  return <ConteudoMenuMais lembrete={lembrete} />
+  return <ConteudoMenuMais {...props} lembrete={lembrete} />
 }
 
-function ConteudoMenuMais({ lembrete }: { lembrete?: ReturnType<typeof useLembrete> }) {
+function ConteudoMenuMais({
+  lembrete,
+  gatilho,
+  lado = 'bottom',
+}: AparenciaMais & { lembrete?: ReturnType<typeof useLembrete> }) {
   const [aberto, setAberto] = useState(false)
   const [janela, setJanela] = useState<Janela | null>(null)
   const { tema, escolherTema } = useTema()
   const modo = useModoSimples()
   const saldos = useSaldosOcultos()
   const sessao = useContext(SessaoContext)
+  const exemplo = useModoExemplo()
   const comTeclado = useMediaQuery('(min-width: 64rem)')
   const prefs = lembrete?.prefs
 
@@ -74,11 +89,15 @@ function ConteudoMenuMais({ lembrete }: { lembrete?: ReturnType<typeof useLembre
   return (
     <>
       <Popover open={aberto} onOpenChange={setAberto}>
-        <PopoverTrigger className={cn(BLOCO_CABECALHO, BLOCO_SOLTO, 'mb-[3px] ml-1 gap-1.5 px-2')} title="Mais opções">
-          <Menu className="size-6 max-[30rem]:hidden" />
-          Mais
-        </PopoverTrigger>
-        <PopoverContent align="end" className={cn(CAMADA, 'w-80 max-w-[calc(100vw-2rem)] gap-0 p-0')}>
+        {gatilho ? (
+          <PopoverTrigger asChild>{gatilho}</PopoverTrigger>
+        ) : (
+          <PopoverTrigger className={cn(BLOCO_CABECALHO, BLOCO_SOLTO, 'mb-[3px] ml-1 gap-1.5 px-2')} title="Mais opções">
+            <Menu className="size-6 max-[30rem]:hidden" />
+            Mais
+          </PopoverTrigger>
+        )}
+        <PopoverContent side={lado} align="end" className={cn(CAMADA, 'w-80 max-w-[calc(100vw-2rem)] gap-0 p-0')}>
           <p className={cn(ROTULO, 'border-b-2 border-contorno px-3 py-2 font-semibold')}>Mais opções</p>
           <div className="flex flex-col gap-2 px-3 py-3">
             <span className={cn(ROTULO, 'text-muted-foreground')}>
@@ -113,9 +132,22 @@ function ConteudoMenuMais({ lembrete }: { lembrete?: ReturnType<typeof useLembre
                 Lembrete diário
               </ItemMais>
             )}
-            {EH_DESKTOP && (
+            {EH_DESKTOP && !exemplo.ativo && (
               <ItemMais icone={DatabaseBackup} detalhe="Exportar e importar os dados" onClick={() => abrir('backup')}>
                 Backup
+              </ItemMais>
+            )}
+            {exemplo.disponivel && (
+              <ItemMais
+                icone={Shapes}
+                detalhe={exemplo.ativo ? 'Voltar para os seus dados' : 'O app preenchido, para conhecer'}
+                onClick={() => {
+                  setAberto(false)
+                  if (exemplo.ativo) exemplo.sair()
+                  else exemplo.entrar()
+                }}
+              >
+                {exemplo.ativo ? 'Sair do exemplo' : 'Ver dados de exemplo'}
               </ItemMais>
             )}
             {comTeclado && (
@@ -123,6 +155,9 @@ function ConteudoMenuMais({ lembrete }: { lembrete?: ReturnType<typeof useLembre
                 Atalhos do teclado
               </ItemMais>
             )}
+            <ItemMais icone={InfoBox} detalhe={`Versão ${VERSAO_APP} · novidades`} onClick={() => abrir('sobre')}>
+              Sobre
+            </ItemMais>
             {sessao && (
               <ItemMais icone={LogOut} detalhe={sessao.usuario.email} onClick={sessao.sair}>
                 Sair da conta
@@ -135,6 +170,7 @@ function ConteudoMenuMais({ lembrete }: { lembrete?: ReturnType<typeof useLembre
       {lembrete && <DialogLembrete aberto={janela === 'lembrete'} onOpenChange={controlar('lembrete')} lembrete={lembrete} />}
       {EH_DESKTOP && <DialogBackup aberto={janela === 'backup'} onOpenChange={controlar('backup')} />}
       <DialogAtalhos aberto={janela === 'atalhos'} onOpenChange={controlar('atalhos')} />
+      <DialogSobre aberto={janela === 'sobre'} onOpenChange={controlar('sobre')} />
     </>
   )
 }

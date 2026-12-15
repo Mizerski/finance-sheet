@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
-import { ChevronDown, Settings2 } from '@/shared/ui/icones'
+import { ChevronDown, Settings2, Wallet } from '@/shared/ui/icones'
 import { useProjecoesDosCaixas } from '@/features/projecao/hooks/useProjecoesDosCaixas'
 import type { Projecao } from '@/features/projecao/utils/projecao'
 import { SeloRisco } from '@/features/risco/components/SeloRisco'
@@ -107,36 +107,34 @@ function useOpcoes(): { total: Opcao; contas: Opcao[]; beneficios: Opcao[]; cart
   }, [caixas, porCaixa, todos, riscos, beneficios, cartoes, hoje])
 }
 
+interface SeletorCaixaProps {
+  className?: string
+  /** Só a bolinha (menu lateral recolhido); o nome fica no `title` e no rótulo. */
+  compacto?: boolean
+  /** De que lado a lista abre: embaixo (cabeçalho do celular) ou à direita (menu lateral). */
+  lado?: 'bottom' | 'right'
+}
+
 /**
- * Escolha do caixa das telas, ao lado do saldo. Só com 2 ou mais caixas ativos.
+ * Escolha do caixa das telas: no cabeçalho do celular e no menu lateral recolhido. Só com 2 ou mais caixas ativos.
  * Alerta de outro caixa também aparece no botão, num triângulo vermelho.
  * Em Economias, que mostra todas as contas juntas, vira um bloco parado dizendo isso (o caixa escolhido volta nas
  * outras telas).
  */
-export function SeletorCaixa({ className }: { className?: string }) {
+export function SeletorCaixa({ className, compacto = false, lado = 'bottom' }: SeletorCaixaProps) {
   const { caixas, caixa } = useVisao()
-  const escolher = useEscolherCaixa()
   const [aberto, setAberto] = useState(false)
   const { total, contas, beneficios, cartoes, noTotal } = useOpcoes()
-  const emEconomias = useRouterState({ select: (s) => s.location.pathname === '/economias' })
+  const emEconomias = useEmEconomias()
   if (caixas.length < 2) return null
-  if (emEconomias) return <TodasAsContas caixas={contas.flatMap((o) => o.caixa ?? [])} className={className} />
+  if (emEconomias) {
+    return <TodasAsContas caixas={contas.flatMap((o) => o.caixa ?? [])} compacto={compacto} className={className} />
+  }
 
   const opcoes = [total, ...contas, ...beneficios, ...cartoes]
   const atual = opcoes.find((o) => o.caixa?.id === caixa?.id) ?? total
-  const temAlerta = (o: Opcao) => o.alerta || (o.nivel !== null && o.nivel >= NIVEL_ALERTA)
   const alertasDeOutros = temAlerta(atual) ? [] : opcoes.filter((o) => o !== atual && o.caixa && temAlerta(o))
   const avisoOutros = alertasDeOutros.map((o) => `${o.nome}: ${o.alerta ? o.detalhe.toLowerCase() : NIVEL[o.nivel!].nome}`).join(' · ')
-  const tecla = (c: Caixa | null) => (c ? caixas.indexOf(c) + 1 : 0)
-  const trocar = (c: Caixa | null) => {
-    escolher(c?.id ?? null)
-    setAberto(false)
-  }
-  const item = (o: Opcao) => (
-    <ItemCaixa key={o.caixa?.id ?? 'total'} opcao={o} tecla={tecla(o.caixa)} ativo={o === atual} onEscolher={() => trocar(o.caixa)}>
-      {o.caixa ? <PontoCor cor={o.caixa.cor} className="rounded-full" /> : <PontosDoTotal caixas={noTotal} />}
-    </ItemCaixa>
-  )
 
   return (
     <Popover open={aberto} onOpenChange={setAberto}>
@@ -144,56 +142,47 @@ export function SeletorCaixa({ className }: { className?: string }) {
         className={cn(
           'flex h-9 min-w-0 shrink items-center gap-2 border-2 border-contorno bg-card px-2.5 text-xs font-semibold tracking-[0.06em] uppercase shadow-bloco-sm transition-[background-color,box-shadow,translate] duration-100 outline-none hover:bg-amarelo hover:text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:shadow-none motion-safe:active:translate-x-[2px] motion-safe:active:translate-y-[2px]',
           'data-[state=open]:bg-amarelo data-[state=open]:text-tinta data-[state=open]:shadow-none motion-safe:data-[state=open]:translate-x-[2px] motion-safe:data-[state=open]:translate-y-[2px]',
+          compacto && 'relative h-14 flex-col justify-center gap-1 px-1 text-[0.625rem] leading-none font-semibold tracking-normal normal-case',
           className,
         )}
         aria-label={`Caixa exibido: ${atual.nome}. Trocar de caixa`}
-        title={avisoOutros ? `Atenção em ${avisoOutros}` : 'Trocar de caixa (Alt+0…9)'}
+        title={avisoOutros ? `${atual.nome} · atenção em ${avisoOutros}` : `${atual.nome} · trocar de caixa (Alt+0…9)`}
       >
-        {atual.caixa ? <PontoCor cor={atual.caixa.cor} className="size-3 rounded-full" /> : <PontosDoTotal caixas={noTotal} />}
-        <span className="truncate">{atual.nome}</span>
-        {atual.nivel && atual.nivel >= NIVEL_ALERTA && <SeloRisco nivel={atual.nivel} curto />}
+        {compacto ? (
+          <span className="relative">
+            <Wallet className="size-6" />
+            <span className="absolute -right-1.5 -bottom-1 flex">
+              {atual.caixa ? <PontoCor cor={atual.caixa.cor} className="size-2.5 rounded-full" /> : <PontosDoTotal caixas={noTotal} />}
+            </span>
+          </span>
+        ) : atual.caixa ? (
+          <PontoCor cor={atual.caixa.cor} className="size-3 rounded-full" />
+        ) : (
+          <PontosDoTotal caixas={noTotal} />
+        )}
+        <span className="max-w-full truncate">{atual.nome}</span>
+        {!compacto && atual.nivel && atual.nivel >= NIVEL_ALERTA && <SeloRisco nivel={atual.nivel} curto />}
         {atual.alerta && (
           <Badge className="border-contorno bg-vermelho text-sobre-bloco">{atual.caixa?.tipo === 'cartao' ? 'Limite' : 'Falta'}</Badge>
         )}
         {alertasDeOutros.length > 0 && (
           <>
-            <Forma forma="triangulo" cor="vermelho" className="size-3" />
+            <Forma forma="triangulo" cor="vermelho" className={cn('size-3', compacto && 'absolute top-1 right-1')} />
             <span className="sr-only">Atenção em {avisoOutros}</span>
           </>
         )}
-        <ChevronDown aria-hidden strokeWidth={2.5} className="size-3 shrink-0" />
+        {!compacto && <ChevronDown aria-hidden strokeWidth={2.5} className="size-3 shrink-0" />}
       </PopoverTrigger>
 
-      <PopoverContent align="start" className={cn(CAMADA, 'w-[22rem] max-w-[calc(100vw-2rem)] gap-0 p-0')}>
+      <PopoverContent
+        side={lado}
+        align="start"
+        className={cn(CAMADA, 'w-[22rem] max-w-[calc(100vw-2rem)] gap-0 p-0')}
+      >
         <p className={cn(ROTULO, 'border-b-2 border-contorno px-3 py-2 font-semibold')}>Ver o caixa</p>
-        <ul className="flex flex-col py-1">{item(total)}</ul>
-        {(beneficios.length > 0 || cartoes.length > 0) && <TituloGrupo>Contas</TituloGrupo>}
-        <ul className="flex flex-col py-1">{contas.map(item)}</ul>
-        {beneficios.length > 0 && (
-          <>
-            <TituloGrupo>Benefícios · fora do total</TituloGrupo>
-            <ul className="flex flex-col py-1">{beneficios.map(item)}</ul>
-          </>
-        )}
-        {cartoes.length > 0 && (
-          <>
-            <TituloGrupo>Cartões de crédito</TituloGrupo>
-            <ul className="flex flex-col py-1">{cartoes.map(item)}</ul>
-          </>
-        )}
+        <ListaCaixas onEscolhido={() => setAberto(false)} />
         <div className="flex items-center justify-between gap-3 border-t-2 border-contorno px-3 py-2">
-          <Link
-            to="/organizacao"
-            search={{ aba: 'caixas' }}
-            onClick={() => setAberto(false)}
-            className={cn(
-              ROTULO,
-              '-mx-1 flex items-center gap-1.5 px-1 py-1 font-semibold transition-colors duration-100 outline-none hover:bg-amarelo hover:text-tinta focus-visible:outline-2 focus-visible:outline-ring',
-            )}
-          >
-            <Settings2 aria-hidden className="size-3" />
-            Gerenciar caixas
-          </Link>
+          <LinkGerenciarCaixas onClick={() => setAberto(false)} />
           <span className="text-[0.7rem] text-muted-foreground">Alt + número troca</span>
         </div>
       </PopoverContent>
@@ -201,18 +190,94 @@ export function SeletorCaixa({ className }: { className?: string }) {
   )
 }
 
+const temAlerta = (o: Opcao) => o.alerta || (o.nivel !== null && o.nivel >= NIVEL_ALERTA)
+
+function useEmEconomias() {
+  return useRouterState({ select: (s) => s.location.pathname === '/economias' })
+}
+
+/**
+ * Total, contas, benefícios e cartões com o saldo de hoje, o risco, a recarga ou a fatura; clicar troca o caixa das
+ * telas. Fica na lista do seletor e, com o menu lateral aberto, à vista no próprio menu. Em Economias, nenhum fica
+ * marcado (a tela mostra todas as contas), mas escolher vale para as outras telas.
+ */
+export function ListaCaixas({ onEscolhido }: { onEscolhido?: () => void }) {
+  const { caixas, caixa } = useVisao()
+  const escolher = useEscolherCaixa()
+  const { total, contas, beneficios, cartoes, noTotal } = useOpcoes()
+  const emEconomias = useEmEconomias()
+
+  const opcoes = [total, ...contas, ...beneficios, ...cartoes]
+  const atual = emEconomias ? null : (opcoes.find((o) => o.caixa?.id === caixa?.id) ?? total)
+  const tecla = (c: Caixa | null) => (c ? caixas.indexOf(c) + 1 : 0)
+  const item = (o: Opcao) => (
+    <ItemCaixa
+      key={o.caixa?.id ?? 'total'}
+      opcao={o}
+      tecla={tecla(o.caixa)}
+      ativo={o === atual}
+      onEscolher={() => {
+        escolher(o.caixa?.id ?? null)
+        onEscolhido?.()
+      }}
+    >
+      {o.caixa ? <PontoCor cor={o.caixa.cor} className="rounded-full" /> : <PontosDoTotal caixas={noTotal} />}
+    </ItemCaixa>
+  )
+
+  return (
+    <>
+      <ul className="flex flex-col py-1">{item(total)}</ul>
+      {(beneficios.length > 0 || cartoes.length > 0) && <TituloGrupo>Contas</TituloGrupo>}
+      <ul className="flex flex-col py-1">{contas.map(item)}</ul>
+      {beneficios.length > 0 && (
+        <>
+          <TituloGrupo>Benefícios · fora do total</TituloGrupo>
+          <ul className="flex flex-col py-1">{beneficios.map(item)}</ul>
+        </>
+      )}
+      {cartoes.length > 0 && (
+        <>
+          <TituloGrupo>Cartões de crédito</TituloGrupo>
+          <ul className="flex flex-col py-1">{cartoes.map(item)}</ul>
+        </>
+      )}
+    </>
+  )
+}
+
+/** "Gerenciar caixas": abre a aba Caixas de Organização. */
+export function LinkGerenciarCaixas({ onClick, className }: { onClick?: () => void; className?: string }) {
+  return (
+    <Link
+      to="/organizacao"
+      search={{ aba: 'caixas' }}
+      onClick={onClick}
+      className={cn(
+        ROTULO,
+        '-mx-1 flex items-center gap-1.5 px-1 py-1 font-semibold transition-colors duration-100 outline-none hover:bg-amarelo hover:text-tinta focus-visible:outline-2 focus-visible:outline-ring',
+        className,
+      )}
+    >
+      <Settings2 aria-hidden className="size-3" />
+      Gerenciar caixas
+    </Link>
+  )
+}
+
 /** No lugar do seletor, em Economias: todas as contas juntas, sem escolha. */
-function TodasAsContas({ caixas, className }: { caixas: Caixa[]; className?: string }) {
+function TodasAsContas({ caixas, compacto, className }: { caixas: Caixa[]; compacto?: boolean; className?: string }) {
   return (
     <span
       className={cn(
         'flex h-9 min-w-0 shrink items-center gap-2 border-2 border-contorno bg-muted px-2.5 text-xs font-semibold tracking-[0.06em] uppercase',
+        compacto && 'h-14 flex-col justify-center gap-1 px-1 text-[0.625rem] leading-none tracking-normal normal-case',
         className,
       )}
       title="Economias mostra todas as contas juntas. O caixa escolhido volta nas outras telas."
     >
-      <PontosDoTotal caixas={caixas} />
-      <span className="truncate">Todas as contas</span>
+      {compacto ? <Wallet className="size-6" /> : <PontosDoTotal caixas={caixas} />}
+      <span className="max-w-full truncate">{compacto ? 'Todas' : 'Todas as contas'}</span>
     </span>
   )
 }

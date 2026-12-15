@@ -4,24 +4,29 @@ O app substitui uma planilha de controle financeiro. Cada dia do ano tem entrada
 
 No app desktop os dados ficam só no computador da pessoa, num arquivo local. Não há login nem nuvem.
 
-## Telas (menu no topo, atalhos 1 a 5)
+## Telas (menu à esquerda, atalhos 1 a 5)
 1. **Planilha**: os dias do ano, mês a mês.
 2. **Lançamentos**: a lista de tudo que entra e sai, com busca e filtros.
 3. **Organização**: categorias, tags, pastas e caixas (abas).
 4. **Economias**: metas de economia, reserva de emergência, risco do caixa e sugestões.
 5. **Dashboard**: gráficos e totais de um período.
 
-Na janela larga, as telas ficam em abas no cabeçalho; no celular ou na janela estreita, numa barra presa embaixo da tela.
+Na janela larga, as telas ficam no menu lateral, à esquerda (o botão **Recolher**, embaixo dele, deixa só as formas; na janela média ele já fica recolhido); no celular ou na janela estreita, numa barra presa embaixo da tela.
 
-No cabeçalho também ficam: o botão **+ Novo lançamento** (cria um lançamento de qualquer tela), o botão **A pagar**, este assistente e o botão **Mais**, com as cores da tela (claro ou escuro), ocultar saldos, o lembrete diário, o backup, os atalhos do teclado e, na versão web, sair da conta.
+No menu lateral também ficam: o botão **+ Novo lançamento** (cria um lançamento de qualquer tela), o botão **A pagar**, este assistente e o botão **Mais**, com as cores da tela (claro ou escuro), ocultar saldos, o lembrete diário, o backup, os atalhos do teclado e, na versão web, sair da conta.
 
 ## Primeiros passos
 1. Informar o **saldo inicial**: quanto havia na conta no começo de um dia. Na Planilha, use "alterar saldo inicial". Os dias antes dessa data ficam fora do cálculo. Saldo negativo vale para cheque especial.
 2. Criar **categorias** de entrada e de saída em Organização (ex.: Salário, Mercado, Transporte).
 3. Cadastrar os **lançamentos**: salário, contas fixas e gastos do dia a dia.
 
+Na primeira vez, o app abre com as **boas-vindas**, que fazem esses passos em quatro perguntas (saldo de hoje, o que entra todo mês, as contas de todo mês e conferir).
+
+**Dados de exemplo**: em Mais → "Ver dados de exemplo", o app aparece preenchido com dados inventados, para conhecer as telas. Uma faixa preta no topo avisa; nada do exemplo é salvo e os dados da pessoa não mudam. "Sair do exemplo" (na faixa ou em Mais) volta para os dados dela.
+
 ## Lançamentos
-- **Novo lançamento**: botão **+ Novo lançamento** no cabeçalho (qualquer tela), tecla **N**, ou clicar num dia da Planilha e em "Adicionar lançamento".
+- **Novo lançamento**: botão **+ Novo lançamento** no menu lateral (qualquer tela), tecla **N**, ou clicar num dia da Planilha e em "Adicionar lançamento".
+- **Importar extrato** (trazer do banco em vez de digitar): na tela Lançamentos, botão **Importar extrato**. Escolha de qual conta ou cartão é o extrato e o arquivo **OFX** ou **CSV** baixado no site ou app do banco (no extrato, procure Exportar, Salvar ou Baixar; prefira OFX). O app mostra cada movimento para conferir antes de entrar: dá para desmarcar e escolher a categoria (a de um lançamento parecido já vem sugerida). Vêm desmarcados os que parecem já lançados, os de antes do começo da conta e o pagamento de fatura (o app já desconta a fatura sozinho). Cada movimento vira um lançamento único e variável. Depois de importar, **Desfazer** tira tudo o que entrou.
 - **Ver um lançamento ou uma meta**: clique nele (na lista de Lançamentos, no item do dia da Planilha ou no cabeçalho da meta) para abrir o **extrato**, como uma nota: valor, categoria, parcelas, próximas vezes (ou, na meta, quanto já tem, o plano e os últimos movimentos). O botão **Editar** fica ali.
 - **Mensal**: o dia de todo mês é o dia do **Começa em** (começou em 06/10 → todo dia 6).
 - **Modo simples**: para quem se perde com muitos campos. Ligue em Mais → Modo simples (ou no link "Prefere uma pergunta de cada vez?" do formulário). O novo lançamento passa a ser feito uma pergunta por vez: entrou ou saiu, quanto, categoria, se o gasto era necessário (tag), quando, e uma tela para conferir antes de salvar. Editar também é mais simples: abre direto numa tela de conferência, com **Mudar** em cada linha. Meta nova e caixa novo também: para que é o dinheiro, onde fica, quanto juntar e quanto por mês (meta); que dinheiro é, nome, fatura (cartão) e quanto tem hoje (caixa). Nada some do app: "Ver todos os campos de uma vez" abre o formulário completo.
@@ -54,7 +59,7 @@ No cabeçalho também ficam: o botão **+ Novo lançamento** (cria um lançament
 - **Conferir saldo**: informe quanto o banco mostra num dia. Se a planilha estiver diferente, a diferença vira um lançamento de ajuste. Ajustes não contam como entrada nem como gasto nos relatórios.
 
 ## A pagar
-- Lista para conferir o que já foi pago, sem precisar comparar o extrato do banco com a planilha. Abre no botão **A pagar** do cabeçalho (ou tecla **P**), num painel ao lado; o número no botão é quantas contas estão atrasadas ou vencem hoje.
+- Lista para conferir o que já foi pago, sem precisar comparar o extrato do banco com a planilha. Abre no botão **A pagar** do menu lateral (ou tecla **P**), num painel ao lado; o número no botão é quantas contas estão atrasadas ou vencem hoje.
 - Entra na lista a saída com **Lembrar de pagar** marcado no formulário (vem marcado nas saídas fixas e nas saídas marcadas para um dia depois de hoje; dá para marcar ou desmarcar em qualquer saída). A fatura do cartão entra sozinha, no dia do vencimento. Compras no cartão não entram (quem paga é a fatura).
 - Mostra as **atrasadas** (com "Já paguei todas"), as de **hoje** e as que **ainda vão vencer** no mês; as pagas ficam recolhidas embaixo e dá para desmarcar.
 - Ao marcar, a conta é riscada e sai da lista, indo para as pagas.
@@ -76,7 +81,7 @@ No cabeçalho também ficam: o botão **+ Novo lançamento** (cria um lançament
 
 ## Caixas (contas, benefícios e cartões)
 - Um **caixa** é uma conta (banco, carteira), uma **conta de investimento** (poupança, CDB, corretora), um **benefício** (vale-refeição, vale-alimentação) ou um **cartão de crédito**. Cada um tem saldo inicial e data próprios. Cadastro na aba Caixas de Organização.
-- Com 2 ou mais caixas, aparece o **seletor de caixa** no cabeçalho, ao lado do saldo: escolha **Total** (soma das contas) ou um caixa. Atalhos **Alt+0** (Total) e **Alt+1…9**. O formulário de lançamento ganha o campo Caixa.
+- Com 2 ou mais caixas, eles aparecem no menu lateral, em **Caixas**, com o saldo de hoje: clique em **Total** (soma das contas) ou num caixa. Com o menu recolhido, é um botão com a bolinha da cor que abre a mesma lista. Atalhos **Alt+0** (Total) e **Alt+1…9**. O formulário de lançamento ganha o campo Caixa.
 - **Benefício**: o dinheiro só paga alguns gastos, por isso fica fora do Total e não tem risco nem metas. A recarga é uma entrada no caixa do benefício. O app mostra quanto sobra até a próxima recarga e quanto dá para gastar por dia, e avisa se o saldo acaba antes.
 - **Investimento**: conta para o dinheiro aplicado. Fica fora do risco do caixa, não paga cartão e não é de onde uma meta tira dinheiro; começa fora do Total (dá para mudar em Mais opções). Rendimentos podem ser lançados como entradas nela. Numa meta, escolha "Em outra conta" e a conta de investimento em **Vai para**: cada aporte vira uma transferência para lá, e o saldo que ela já tem (com rendimentos) conta como guardado na meta, no lugar de "Já tenho guardado". Cada conta de investimento fica com uma meta só.
 - **Cartão de crédito**: informe o dia em que a fatura fecha, o dia do vencimento, a conta que paga e quanto você deve hoje (fatura fechada mais a aberta); o limite é opcional, em Mais opções. Cada compra é uma saída do caixa do cartão (parcelado: saída Mensal com "Até quando? → Algumas vezes"). No fechamento, tudo o que você deve vira a fatura, e o app tira o valor sozinho da conta pagadora no vencimento: não precisa lançar o pagamento. Na Planilha do cartão, o card **Fatura** mostra a fatura aberta (com as compras já lançadas até o fechamento), a fechada que vai vencer e o limite livre, com uma barra de quanto do limite já está usado (também na lista do seletor de caixa), e avisa se passou do limite. Na conta que paga, a fatura aparece no dia do vencimento como "Fatura <cartão>" e entra no risco dela. Cartão não tem risco nem metas.
@@ -131,6 +136,8 @@ No cabeçalho também ficam: o botão **+ Novo lançamento** (cria um lançament
 ## Outras funções do app desktop
 - **Backup**: botão Mais no cabeçalho → Backup → "Exportar backup" salva um arquivo com todos os dados; "Importar backup" troca os dados atuais pelos do arquivo. Faça backup de vez em quando e guarde em outro lugar.
 - **Lembrete diário**: botão Mais no cabeçalho → Lembrete diário. Uma notificação por dia, a partir do horário escolhido, se nenhum lançamento foi salvo no dia. Ali também: fechar a janela deixa o app na bandeja e iniciar com o sistema.
-- **Atualização**: o app avisa quando há versão nova; é só clicar em Atualizar.
+- **Atualização**: o app avisa quando há versão nova; é só clicar em Atualizar. Depois de atualizar, uma janela **Novidades** mostra o que mudou.
+- **Exportar e imprimir**: botão **Exportar** no topo da Planilha e de Lançamentos. Na Planilha, salva o ano inteiro num arquivo que o Excel e o Google Planilhas abrem (CSV), um dia por linha, com o saldo de cada dia. Em Lançamentos, salva a lista que está na tela (com os filtros), um lançamento por linha. **Imprimir ou salvar em PDF** manda a tela para a impressora, sem os menus: na Planilha, os meses que estão na tela, um por página. Ctrl+P faz o mesmo.
+- **Sobre**: Mais → Sobre mostra a versão instalada, o botão **Procurar atualização**, onde ficam os dados (só neste computador) e **Ver novidades**, com o que mudou em cada versão.
 - **Atalhos**: tecla **?** mostra todos.
 - **Ocultar saldos**: o botão de olho no resumo do topo da Planilha (ou Mais → Ocultar saldos, em qualquer tela) borra os saldos (bom para mostrar a tela a alguém).

@@ -29,7 +29,7 @@ export function CabecalhoPagina({ titulo, forma, descricao, ajuda, acoes }: Cabe
           )}
         </div>
       </div>
-      {acoes}
+      {acoes && <div className="contents print:hidden">{acoes}</div>}
     </div>
   )
 }

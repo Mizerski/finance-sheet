@@ -23,7 +23,7 @@ function Aviso({ estado, onInstalar, onAdiar }: AvisoProps) {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-4 z-50 flex flex-col gap-3 border-2 border-contorno bg-card p-4 text-sm shadow-bloco-lg sm:right-auto sm:w-96"
+      className="fixed inset-x-4 bottom-4 z-50 lg:left-[calc(var(--largura-menu)+1rem)] flex flex-col gap-3 border-2 border-contorno bg-card p-4 text-sm shadow-bloco-lg sm:right-auto sm:w-96"
     >
       <div className="flex items-center gap-3">
         <span aria-hidden className="flex items-end gap-1">
