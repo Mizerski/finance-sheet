@@ -1,0 +1,33 @@
+# Publica a página de apresentação (pasta site/) no GitHub Pages.
+# Só roda à mão: aba Actions → "Página de apresentação" → Run workflow.
+# Antes da primeira vez, ligue o Pages em Settings → Pages → Source: "GitHub Actions".
+# O endereço fica https://mizerski.github.io/finance-sheet/
+
+name: Página de apresentação
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pagina
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: publicacao
+        uses: actions/deploy-pages@v4

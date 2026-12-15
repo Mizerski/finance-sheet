@@ -63,7 +63,7 @@ Obrigado pelo interesse! Correções, melhorias de interface, novas funcionalida
 
 Quem mantém o repositório publica as versões. A pipeline [`release.yml`](../.github/workflows/release.yml) gera os instaladores do Windows e os publica numa Release do GitHub.
 
-1. Atualize `version` no `package.json` (o Tauri lê de lá) e em `src-tauri/Cargo.toml`.
+1. Atualize `version` no `package.json` (o Tauri lê de lá) e em `src-tauri/Cargo.toml`, e escreva o que mudou no topo de `NOVIDADES` (`src/features/novidades/constants/novidades.ts`), com a versão e a data: é o que a pessoa lê na janela Novidades depois de atualizar.
 2. Faça o commit (`chore: versão X.Y.Z`) e crie a tag com a mesma versão:
 
    ```bash

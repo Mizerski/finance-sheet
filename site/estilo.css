@@ -1,0 +1,478 @@
+/* Página de apresentação: a mesma linguagem do app (docs/design-system.md), com os tokens do tema claro em hex. */
+@font-face {
+  font-family: 'Outfit';
+  src: url('fontes/outfit-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('fontes/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --fundo: #f2f0eb;
+  --papel: #fdfcfa;
+  --tinta: #171613;
+  --cinza: #5c5850;
+  --neutro: #e6e3dc;
+  --vermelho: #d4302e;
+  --azul: #1745c2;
+  --amarelo: #f6c330;
+  --margem: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--tinta);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+}
+::selection {
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+:focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  text-transform: uppercase;
+  line-height: 1.02;
+}
+h1 {
+  font-size: clamp(2.4rem, 6.4vw, 5rem);
+  font-weight: 800;
+}
+h2 {
+  font-size: clamp(1.7rem, 3.6vw, 2.75rem);
+  font-weight: 800;
+}
+h3 {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+h1 span,
+h2 span {
+  font-weight: 300;
+}
+p {
+  margin: 0;
+}
+
+.rotulo {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.secundario {
+  color: var(--cinza);
+}
+.largura {
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: var(--margem);
+}
+
+/* Formas da marca */
+.forma {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+}
+.circulo {
+  border-radius: 50%;
+}
+.triangulo {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.quarto {
+  border-top-left-radius: 100%;
+}
+.meia {
+  border-radius: 1em 1em 0 0;
+  height: 0.5em;
+}
+.vermelho {
+  color: var(--vermelho);
+}
+.azul {
+  color: var(--azul);
+}
+.amarelo {
+  color: var(--amarelo);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.marca-formas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  font-size: 16px;
+}
+.marca-nome {
+  display: flex;
+  flex-direction: column;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+.marca-nome b {
+  font-weight: 800;
+}
+.marca-nome span {
+  font-weight: 300;
+}
+
+/* Botões: bloco com contorno e sombra dura, que afunda ao clicar */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid var(--tinta);
+  background: var(--papel);
+  box-shadow: 3px 3px 0 var(--tinta);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    background 0.1s,
+    transform 0.1s,
+    box-shadow 0.1s;
+}
+.botao:hover {
+  background: var(--amarelo);
+}
+.botao:active {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+.botao.principal {
+  background: var(--tinta);
+  color: var(--papel);
+  box-shadow: 4px 4px 0 var(--vermelho);
+}
+.botao.principal:hover {
+  background: var(--amarelo);
+  color: var(--tinta);
+}
+.botao.principal:active {
+  box-shadow: none;
+}
+.botao.grande {
+  min-height: 56px;
+  padding: 0 26px;
+  font-size: 0.9rem;
+}
+
+/* Cabeçalho */
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--fundo);
+  border-bottom: 2px solid var(--tinta);
+}
+.topo .largura {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 12px;
+}
+.topo nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.topo nav a:not(.botao) {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.topo nav a:not(.botao):hover {
+  background: var(--amarelo);
+}
+
+/* Abertura */
+.abertura {
+  padding-block: 56px 0;
+}
+.abertura .texto {
+  display: grid;
+  gap: 20px;
+  max-width: 60rem;
+}
+.abertura .sub {
+  max-width: 40rem;
+  font-size: 1.2rem;
+}
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+.print {
+  border: 2px solid var(--tinta);
+  background: var(--papel);
+  box-shadow: 6px 6px 0 var(--tinta);
+}
+.abertura .print {
+  margin-top: 44px;
+}
+
+/* Faixa das três promessas */
+.promessas {
+  display: grid;
+  margin-top: 56px;
+  border-block: 2px solid var(--tinta);
+  background: var(--papel);
+}
+.promessas > div {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 28px var(--margem);
+}
+.promessas .forma {
+  font-size: 28px;
+}
+.promessas p {
+  color: var(--cinza);
+}
+
+/* Seções de recurso */
+.recurso {
+  display: grid;
+  gap: 28px;
+  align-items: center;
+  padding-block: 64px;
+}
+.recurso + .recurso {
+  border-top: 2px solid var(--tinta);
+}
+.recurso .texto {
+  display: grid;
+  gap: 16px;
+}
+.recurso .titulo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.recurso .titulo .forma {
+  font-size: 36px;
+}
+.recurso ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recurso li {
+  display: flex;
+  gap: 12px;
+}
+.recurso li::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 0.5em;
+  background: var(--tinta);
+}
+.recurso .conclusao {
+  font-size: 1.1rem;
+}
+
+/* Bloco preto: dados no computador */
+.seus-dados {
+  background: var(--tinta);
+  color: var(--papel);
+  padding-block: 64px;
+}
+.seus-dados .grade {
+  display: grid;
+  gap: 16px;
+  margin-top: 32px;
+}
+.seus-dados .cartao {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px;
+  border: 2px solid var(--papel);
+}
+.seus-dados .cartao p {
+  color: #cfcbc2;
+}
+.seus-dados .forma {
+  font-size: 22px;
+}
+
+/* Como instalar */
+.instalar {
+  padding-block: 64px;
+}
+.passos {
+  display: grid;
+  gap: 16px;
+  margin: 32px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+.passos li {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px;
+  border: 2px solid var(--tinta);
+  background: var(--papel);
+  box-shadow: 4px 4px 0 var(--tinta);
+  counter-increment: passo;
+}
+.passos li::before {
+  content: counter(passo, decimal-leading-zero);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--tinta);
+  color: var(--papel);
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.passos p {
+  color: var(--cinza);
+}
+.aviso {
+  padding: 16px 18px;
+  border: 2px solid var(--tinta);
+  border-left-width: 8px;
+  border-left-color: var(--amarelo);
+  background: #fdf3cf;
+}
+
+.rodape {
+  border-top: 2px solid var(--tinta);
+  padding-block: 24px;
+}
+.rodape .largura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.faixa {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 8px;
+}
+.faixa i:nth-child(1) {
+  background: var(--vermelho);
+}
+.faixa i:nth-child(2) {
+  background: var(--azul);
+}
+.faixa i:nth-child(3) {
+  background: var(--amarelo);
+}
+
+@media (max-width: 40rem) {
+  .topo nav a:not(.botao) {
+    display: none;
+  }
+  .promessas > div + div {
+    border-top: 2px solid var(--tinta);
+  }
+}
+@media (min-width: 40rem) {
+  .promessas {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .promessas > div {
+    padding: 32px 24px;
+  }
+  .promessas > div + div {
+    border-left: 2px solid var(--tinta);
+  }
+  .seus-dados .grade,
+  .passos {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 64rem) {
+  .recurso {
+    grid-template-columns: 5fr 7fr;
+    gap: 48px;
+  }
+  .recurso.invertido .texto {
+    order: 2;
+  }
+  .recurso.invertido {
+    grid-template-columns: 7fr 5fr;
+  }
+  .seus-dados .grade {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .passos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .botao {
+    transition: none;
+  }
+  .botao:active {
+    transform: none;
+  }
+}

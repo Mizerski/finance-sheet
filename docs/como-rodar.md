@@ -3,7 +3,7 @@
 O mesmo código gera duas versões do app. Escolha a que você quer rodar:
 
 - **[Desktop](#app-desktop)**: não precisa de conta em lugar nenhum. Os dados ficam num arquivo local. É o jeito mais rápido de ver o app funcionando, mas pede o Rust instalado.
-- **[Web](#versão-web)**: login por e-mail e senha, dados no Supabase. Precisa de um projeto Supabase (o plano gratuito basta).
+- **[Web](#versão-web)**: login por e-mail e senha, dados no Supabase. Precisa de um projeto Supabase (o plano gratuito basta). **Está pausada:** o código continua no repositório, mas os recursos novos saem só no desktop e podem não funcionar na web.
 
 Só quer usar o app? [Baixe o instalador para Windows](https://github.com/Mizerski/finance-sheet/releases/latest); não precisa compilar nada.
 
@@ -42,7 +42,7 @@ npm run desktop
 
 A primeira vez demora alguns minutos, porque o Rust compila as dependências. O Vite sobe na porta fixa `1420` e a janela do app abre sozinha, com recarga automática ao salvar os arquivos do front.
 
-Os dados ficam em `%APPDATA%\io.github.mizerski.projecaofinanceira\financas.json` no Windows. Para começar do zero, feche o app e apague esse arquivo (faça um backup antes, pelo botão no cabeçalho, se os dados importarem).
+Os dados ficam em `%APPDATA%\io.github.mizerski.projecaofinanceira\financas.json` no Windows. Para começar do zero, feche o app e apague esse arquivo (faça um backup antes, em Mais → Backup, se os dados importarem).
 
 ### Gerar os instaladores
 
@@ -53,6 +53,8 @@ npm run desktop:build
 Os instaladores ficam em `src-tauri/target/release/bundle/`: `nsis/*-setup.exe` e `msi/*.msi`.
 
 ## Versão web
+
+> A versão web está pausada, sem previsão de volta. Os passos abaixo ainda rodam o que existe, mas recursos mais novos (por exemplo, a nota dos lançamentos) só são salvos no desktop.
 
 ### 1. Criar o banco no Supabase
 
