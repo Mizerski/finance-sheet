@@ -193,7 +193,7 @@ function ConteudoEconomias() {
             />
           </Card>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-2 min-[90rem]:grid-cols-3">
+          <div className="grid gap-4 @min-[62rem]:grid-cols-2 @min-[88rem]:grid-cols-3">
             {metas.map((meta) => (
               <CardMeta
                 key={meta.id}

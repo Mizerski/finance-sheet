@@ -71,7 +71,7 @@ export function BarraSelecao({
     <div
       role="region"
       aria-label="Ações nos lançamentos selecionados"
-      className="fixed inset-x-4 bottom-4 z-40 flex flex-col border-2 border-contorno bg-card shadow-bloco-lg"
+      className="fixed inset-x-4 bottom-4 z-40 lg:left-[calc(var(--largura-menu)+1rem)] flex flex-col border-2 border-contorno bg-card shadow-bloco-lg"
       onMouseEnter={() => onPausarAviso(true)}
       onMouseLeave={() => onPausarAviso(false)}
       onFocus={() => onPausarAviso(true)}

@@ -10,10 +10,11 @@
 | Gráficos | [Recharts](https://recharts.org), pelo componente Chart do shadcn | Gráficos declarativos, carregados só ao abrir o Dashboard |
 | Rotas | [TanStack Router](https://tanstack.com/router) | Rotas tipadas e parâmetros de busca validados (filtros e ano ficam na URL) |
 | Datas | [date-fns](https://date-fns.org) com locale pt-BR | Funções puras e nomes de meses e dias em português |
-| Ícones | [lucide-react](https://lucide.dev) | Traço uniforme, combina com as formas geométricas |
+| Ícones | [Pixelarticons](https://pixelarticons.com), por `src/shared/ui/icones.tsx` | Pixel art em grade de 24×24, combina com as formas geométricas |
 | Fontes | Outfit e Inter, pelo [Fontsource](https://fontsource.org) | Instaladas pelo npm, funcionam offline no desktop |
-| Web | [Supabase](https://supabase.com) (Postgres + Auth) | Login por e-mail e senha, e isolamento por usuário com RLS |
-| Desktop | [Tauri 2](https://tauri.app) + `plugin-store`, `plugin-dialog`, `plugin-fs` | Instalador pequeno, dados num arquivo local, sem servidor |
+| Web (pausada) | [Supabase](https://supabase.com) (Postgres + Auth) | Login por e-mail e senha, e isolamento por usuário com RLS |
+| Desktop | [Tauri 2](https://tauri.app) + plugins `store`, `dialog`, `fs`, `updater`, `notification`, `autostart` e `single-instance` | Instalador pequeno, dados num arquivo local, sem servidor |
+| Assistente | [llama.cpp](https://github.com/ggml-org/llama.cpp) (`llama-server`), dentro do instalador | IA que roda no computador da pessoa, sem mandar dados para fora |
 | Qualidade | [oxlint](https://oxc.rs) e `tsc` | Lint rápido e checagem de tipos no build |
 | CI/CD | GitHub Actions | Build de teste em cada branch `feature/**` e release por tag |
 
@@ -30,11 +31,20 @@ src/
 ├── features/             # Uma pasta por funcionalidade (package by feature)
 │   ├── planilha/         # Tabela dia a dia, detalhe do dia, conferir saldo
 │   ├── lancamentos/      # Lista, filtros e formulário de lançamentos
-│   ├── organizacao/      # Tela com as abas de categorias, tags e pastas
-│   ├── categorias/  tags/  pastas/
+│   ├── a-pagar/          # Lista do que falta pagar no mês
+│   ├── caixas/           # Contas, benefícios e cartões de crédito
+│   ├── organizacao/      # Tela com as abas de categorias, tags, pastas, caixas e histórico
+│   ├── categorias/  tags/  pastas/  historico/
 │   ├── economias/        # Metas de economia, aportes e sobras
+│   ├── risco/            # Risco do caixa em 5 níveis e simulações
 │   ├── dashboard/        # Indicadores, gráficos e seletor de período
 │   ├── projecao/         # O cálculo do saldo (funções puras) e o ano exibido
+│   ├── importacao/  exportacao/   # Extrato do banco (OFX, CSV), CSV e impressão
+│   ├── modo-simples/     # Formulários com uma pergunta de cada vez
+│   ├── boas-vindas/      # Primeira abertura e dados de exemplo
+│   ├── novidades/  sobre/  tema/
+│   ├── assistente/       # Chat com IA local (só desktop)
+│   ├── lembrete/         # Notificação diária (só desktop)
 │   ├── autenticacao/     # Login e sessão (só web)
 │   ├── backup/           # Exportar e importar JSON (só desktop)
 │   └── atualizacao/      # Aviso de versão nova e instalação (só desktop)
@@ -54,9 +64,11 @@ src/
 ├── index.css             # Tokens do design system
 └── main.tsx              # Escolhe a raiz web ou desktop
 
-supabase/migrations/      # Esquema do banco e regras de RLS
+supabase/migrations/      # Esquema do banco e regras de RLS (versão web, pausada)
+site/                     # Página de apresentação (HTML e CSS estáticos)
+scripts/                  # Baixar o llama.cpp, gerar a marca, prints e o app de demonstração
 src-tauri/                # Projeto Rust do app desktop
-.github/workflows/        # Build de teste e release
+.github/workflows/        # Build de teste, release e página de apresentação
 ```
 
 ## Um front, duas plataformas

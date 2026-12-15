@@ -6,6 +6,9 @@ import { CardCartao } from '@/features/caixas/components/CardCartao'
 import { DialogConferirFatura } from '@/features/caixas/components/DialogConferirFatura'
 import { useVisao } from '@/features/caixas/hooks/useVisao'
 import { useGuardadoSeparado } from '@/features/economias/hooks/useGuardado'
+import { MenuExportar } from '@/features/exportacao/components/MenuExportar'
+import { useImprimindo } from '@/features/exportacao/hooks/useImprimindo'
+import { csvDaPlanilha } from '@/features/exportacao/utils/planilha'
 import { DialogSaldoInicial } from '@/features/projecao/components/DialogSaldoInicial'
 import { SeletorAno } from '@/features/projecao/components/SeletorAno'
 import { useAno } from '@/features/projecao/hooks/useAno'
@@ -23,6 +26,7 @@ import { CabecalhoPagina } from '@/shared/components/CabecalhoPagina'
 import { FORMA_PAGINA } from '@/shared/lib/formas'
 import { useAtalhos } from '@/shared/hooks/useAtalhos'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
+import { useMenuLateral } from '@/shared/hooks/useMenuLateral'
 import { formatarData, formatarDiaMes, paraDataISO, type DataISO } from '@/shared/lib/datas'
 import { formatarBRL } from '@/shared/lib/dinheiro'
 import { BOTAO, VALOR_SALDO } from '@/shared/lib/estilos'
@@ -38,17 +42,9 @@ import { ResumoPlanilha } from './components/ResumoPlanilha'
 import { TabelaMes } from './components/TabelaMes'
 import { useArrastarDia, type ResumoArraste } from './hooks/useArrastarDia'
 
-/** Larguras em que cabem 2 e 3 meses lado a lado; as classes da grade repetem os mesmos breakpoints. */
-const LAYOUT = {
-  doisMeses: '(min-width: 64rem)',
-  tresMeses: '(min-width: 90rem)',
-  grade: 'lg:grid-cols-2 min-[90rem]:grid-cols-3',
-}
-const LAYOUT_COM_ECONOMIA = {
-  doisMeses: '(min-width: 72rem)',
-  tresMeses: '(min-width: 106rem)',
-  grade: 'min-[72rem]:grid-cols-2 min-[106rem]:grid-cols-3',
-}
+/** Larguras da janela (em rem, sem o menu lateral) em que cabem 2 e 3 meses lado a lado. */
+const LAYOUT = { doisMeses: 64, tresMeses: 90 }
+const LAYOUT_COM_ECONOMIA = { doisMeses: 72, tresMeses: 106 }
 
 /**
  * Sem `lancamento`, o dialog cria um novo na `data` clicada.
@@ -98,9 +94,13 @@ export function PlanilhaPage() {
 
   const comEconomia = visao.metas.length > 0
   const layout = comEconomia ? LAYOUT_COM_ECONOMIA : LAYOUT
-  const telaGrande = useMediaQuery(layout.tresMeses)
-  const telaMedia = useMediaQuery(layout.doisMeses)
-  const quantidade = telaGrande ? 3 : telaMedia ? 2 : 1
+  const { larguraRem: menu } = useMenuLateral()
+  const telaGrande = useMediaQuery(`(min-width: ${layout.tresMeses + menu}rem)`)
+  const telaMedia = useMediaQuery(`(min-width: ${layout.doisMeses + menu}rem)`)
+  const naTela = telaGrande ? 3 : telaMedia ? 2 : 1
+  const imprimindo = useImprimindo()
+  const [quantidade, setQuantidade] = useState(naTela)
+  if (!imprimindo && quantidade !== naTela) setQuantidade(naTela)
   const [hoje] = useState(() => paraDataISO(new Date()))
   const separado = useGuardadoSeparado(hoje)
   const mesDeHoje = hoje.startsWith(String(ano)) ? Number(hoje.slice(5, 7)) - 1 : 0
@@ -243,6 +243,17 @@ export function PlanilhaPage() {
               <span className="sm:hidden">Conferir</span>
               <span className="hidden sm:inline">{visao.ehCartao ? 'Conferir fatura' : 'Conferir saldo'}</span>
             </Button>
+            <MenuExportar
+              arquivos={[
+                {
+                  rotulo: `Planilha de ${ano}`,
+                  detalhe: 'Um dia por linha, com o saldo de cada dia',
+                  nome: `planilha-${ano}.csv`,
+                  conteudo: () => csvDaPlanilha(projecoes[ano - intervalo.min].dias, comEconomia),
+                },
+              ]}
+              detalheDaImpressao={quantidade === 1 ? 'O mês que está na tela' : 'Os meses que estão na tela, um por página'}
+            />
           </div>
         }
       />
@@ -266,7 +277,11 @@ export function PlanilhaPage() {
       {visao.ehBeneficio && visao.caixa && <CardBeneficio caixa={visao.caixa} />}
       {visao.ehCartao && visao.caixa && <CardCartao caixa={visao.caixa} />}
 
-      <div ref={areaDasTabelas} className={cn('grid items-start gap-4', layout.grade)}>
+      <div
+        ref={areaDasTabelas}
+        className="grid items-start gap-4 print:grid-cols-1!"
+        style={{ gridTemplateColumns: `repeat(${quantidade}, minmax(0, 1fr))` }}
+      >
         {visiveis.map(({ projecao, resumo }) => (
           <TabelaMes
             key={`${projecao.ano}-${resumo.mes}`}

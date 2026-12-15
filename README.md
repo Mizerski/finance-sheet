@@ -6,7 +6,7 @@ Os dados ficam num arquivo no seu computador. O app não pede conta nem precisa 
 
 [Baixar a última versão](https://github.com/Mizerski/finance-sheet/releases/latest)
 
-![Planilha com o saldo projetado dia a dia](docs/screenshots/planilha.png)
+![Planilha com o saldo projetado dia a dia](site/prints/planilha.jpg)
 
 > Todas as imagens usam dados de exemplo.
 
@@ -14,9 +14,9 @@ Os dados ficam num arquivo no seu computador. O app não pede conta nem precisa 
 
 1. Abra a [página da última versão](https://github.com/Mizerski/finance-sheet/releases/latest) e, em *Assets*, baixe o arquivo terminado em `_x64-setup.exe` (ou o `.msi`).
 2. Execute o instalador. Se o Windows mostrar o aviso do SmartScreen, clique em **Mais informações** e depois em **Executar assim mesmo**. O aviso aparece porque o instalador não tem assinatura digital.
-3. Abra o app, informe o saldo inicial da conta na Planilha e comece a cadastrar os lançamentos.
+3. Abra o app. Na primeira vez, ele pergunta o saldo de hoje, o que entra todo mês e as contas de todo mês, e já monta a projeção. Quem preferir pode abrir os **dados de exemplo** para conhecer o app antes de cadastrar qualquer coisa.
 
-Quando sai uma versão nova, o app avisa ao abrir. A atualização é instalada com um clique e não apaga os dados.
+Quando sai uma versão nova, o app avisa ao abrir. A atualização é instalada com um clique e não apaga os dados. Depois de atualizar, uma janela conta o que mudou.
 
 ## Telas
 
@@ -24,41 +24,48 @@ Quando sai uma versão nova, o app avisa ao abrir. A atualização é instalada 
 
 Os meses aparecem lado a lado. Cada linha é um dia, com o que entra, o que sai e o saldo no fim do dia. O dia de hoje fica marcado.
 
-- **Risco do caixa:** acima da planilha, o app mostra o dia mais apertado dos próximos 12 meses e quanto sobra nele. O nível vai de Tranquilo a Risco muito alto, comparando o saldo com quanto você gasta num mês. A cor da célula de saldo segue o nível do dia.
+- **Resumo:** no topo, o saldo de hoje, o saldo previsto para o fim do mês e o risco do caixa.
+- **Risco do caixa:** o app acha o dia mais apertado dos próximos 12 meses e diz para quantos dias de gastos o dinheiro dá. O nível vai de Tranquilo a Risco muito alto, e a cor da célula de saldo segue o nível do dia.
 - **Conferir saldo:** compare a projeção com o saldo que o banco mostra. Se houver diferença, o app cria um ajuste.
-- Clique num dia para ver os lançamentos dele, adicionar outro ou excluir.
+- Clique num dia para ver os lançamentos dele, adicionar outro, mudar de dia ou excluir. Segurar e arrastar um dia leva os lançamentos dele para outro.
 
-![Lançamentos de um dia na planilha](docs/screenshots/planilha-dia.png)
+![Lançamentos de um dia na planilha](docs/screenshots/planilha-dia.jpg)
 
 ### Lançamentos
 
-Cada lançamento é uma entrada, uma saída ou uma transferência entre contas. Pode ser único, semanal, mensal ou diário (com a opção de só dias úteis), com data de início e de fim. Para mudar um valor a partir de certa data sem alterar o passado, edite "daqui para frente".
+Cada lançamento é uma entrada, uma saída ou uma transferência entre contas. Pode ser único, semanal, mensal ou diário (com a opção de só dias úteis), sem fim, até uma data ou um número certo de vezes (parcelas). Um recorrente pode ter outro valor num dia só, ser pulado ou mudar de dia sem mexer no resto.
 
 - Busca pela descrição e filtros por data, tipo, natureza (fixa ou variável), categoria e tag.
 - Ordenação clicando no nome da coluna.
 - Com pastas cadastradas, a lista fica agrupada por pasta, com o total projetado de cada uma.
 - Seleção de vários lançamentos (Shift + clique marca um intervalo) para mudar categoria, tag, pasta ou caixa de uma vez, ou excluir. Toda alteração em lote pode ser desfeita.
+- **Importar extrato:** traga o arquivo do banco (OFX ou CSV), confira linha a linha e lance tudo de uma vez. O que parece já lançado vem desmarcado.
+- **Exportar:** salve a lista ou a planilha do ano num arquivo que o Excel abre, ou imprima em PDF.
 
-![Lista de lançamentos agrupada por pasta](docs/screenshots/lancamentos.png)
+![Lista de lançamentos agrupada por pasta](site/prints/lancamentos.jpg)
 
-Antes de salvar, o formulário mostra o efeito do lançamento no risco do caixa.
+Ao digitar uma descrição que você já usou, o app oferece preencher o resto como da última vez. Antes de salvar, o formulário mostra o efeito do lançamento no risco do caixa.
 
-![Formulário de novo lançamento](docs/screenshots/novo-lancamento.png)
+![Formulário de novo lançamento](docs/screenshots/novo-lancamento.jpg)
 
-### Caixas: contas e benefícios
+### A pagar
 
-Você pode ter mais de um caixa, cada um com saldo inicial próprio:
+Uma lista do que falta pagar no mês, para conferir sem comparar o extrato do banco com a planilha: as atrasadas, as de hoje e as que ainda vêm. Pagou, marcou. As saídas fixas entram na lista sozinhas, e a fatura do cartão também, no dia do vencimento. Abre pelo botão do menu ou pela tecla **P**.
+
+![Lista A pagar ao lado da planilha](site/prints/a-pagar.jpg)
+
+### Caixas: contas, benefícios e cartões
+
+Você pode ter mais de um caixa, cada um com saldo próprio:
 
 - **Conta:** conta corrente, poupança, dinheiro. As contas somam no **Total**.
-- **Benefício:** vale-refeição, vale-alimentação. Fica fora do Total, porque o dinheiro só serve para alguns gastos. Para cada benefício, o app mostra quanto sobra até a próxima recarga e quanto dá para gastar por dia.
+- **Conta de investimento:** começa fora do Total e não entra no risco. A meta que manda dinheiro para ela conta o saldo dela como guardado.
+- **Benefício:** vale-refeição, vale-alimentação. Fica fora do Total, porque o dinheiro só serve para alguns gastos. O app mostra quanto sobra até a próxima recarga e quanto dá para gastar por dia.
+- **Cartão de crédito:** as compras são saídas comuns no cartão. A fatura fecha e é paga sozinha na projeção, saindo da conta que você escolher, e o limite livre aparece numa barra.
 
-O seletor ao lado do saldo troca o caixa exibido em todas as telas (atalhos Alt+0 para o Total e Alt+1 a Alt+9 para cada caixa). Com um caixa só, o seletor não aparece.
+Os caixas ficam no menu lateral, com o saldo de hoje de cada um; clicar troca o caixa exibido em todas as telas (atalhos Alt+0 para o Total e Alt+1 a Alt+9 para cada caixa). Com um caixa só, a lista não aparece. O cadastro fica em Organização, na aba Caixas.
 
-![Seletor de caixa aberto](docs/screenshots/seletor-caixa.png)
-
-Os caixas são cadastrados em Organização, na aba Caixas.
-
-![Lista de caixas](docs/screenshots/caixas.png)
+![Lista de caixas](docs/screenshots/caixas.jpg)
 
 ### Economias
 
@@ -66,65 +73,54 @@ Os caixas são cadastrados em Organização, na aba Caixas.
 - **Quanto dá para guardar:** o valor a mais por mês que dá para guardar sem piorar o risco do caixa.
 - **Sugestões:** resumo do mês que fechou e sugestões de guardar parte de um aumento de salário ou de uma entrada extra.
 - **Reserva de emergência:** quanto guardar para 3, 6 ou 12 meses de gastos essenciais.
-- **Gastos grandes à frente:** contas únicas dos próximos 12 meses e o saldo no dia de cada uma.
-- **Simulador:** "Posso assumir uma conta nova?" mostra o maior valor mensal que cabe sem piorar o risco.
-- **Sobras:** entradas menos saídas e economia, mês a mês.
+- **Contas grandes pela frente:** contas únicas dos próximos 12 meses e o saldo no dia de cada uma.
+- **Simulador:** "Posso assumir uma conta nova?" mostra o maior valor que cabe sem piorar o risco, à vista, parcelado ou todo mês.
+- **Histórico do ano:** entradas menos saídas e economia, mês a mês.
 
-![Tela de economias](docs/screenshots/economias.png)
+![Tela de economias](site/prints/economias.jpg)
 
 ### Dashboard
 
 Entradas, saídas, saldo final, menor saldo e gastos evitáveis do período. Gráficos de saldo no fim de cada mês, entradas e saídas, sobras, gastos por categoria, por tag, por pasta e nos próximos anos. Cada gráfico pode ser visto como tabela. O período pode ser um dia, uma semana, um mês, o ano ou um intervalo qualquer. A meta mais perto de terminar aparece no topo, com o progresso em marcos de 25%.
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard](site/prints/dashboard.jpg)
 
 ### Organização
 
 - **Categorias** agrupam entradas e saídas.
 - **Tags** dizem se uma saída era necessária ou evitável. As evitáveis somam no indicador de gastos evitáveis.
 - **Pastas** organizam a lista de lançamentos (Casa, Carro, Trabalho...). Não mudam a projeção.
+- **Histórico** guarda o que você fez no app (criou, mudou, excluiu), com o dia e a hora.
 
 Categorias, tags e pastas também podem ser criadas direto no formulário de lançamento.
 
-![Categorias de entradas e saídas](docs/screenshots/organizacao.png)
+![Categorias de entradas e saídas](docs/screenshots/organizacao.jpg)
 
 ### Assistente
 
-Um chat para tirar dúvidas sobre o app e perguntar sobre as suas finanças: como está o mês, quanto você gastou com algo num período, qual o saldo num dia, se uma compra cabe no orçamento. Abre pelo botão do cabeçalho ou pela tecla **A**.
+Um chat para tirar dúvidas sobre o app e perguntar sobre as suas finanças: como está o mês, quanto você gastou com algo num período, qual o saldo num dia, se uma compra cabe no orçamento. Abre pelo botão do menu ou pela tecla **A**.
 
 O modelo de IA roda no seu computador. Nenhum dado sai da máquina. Na primeira vez, o app pede para baixar um modelo (cerca de 3 GB) e sugere qual combina com o seu computador. O download pode ser pausado e continua de onde parou.
 
 Quando o assistente consulta os seus lançamentos, a resposta mostra o que foi consultado. É um modelo pequeno e pode errar: confira os números nas telas antes de decidir algo importante.
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/assistente.png" alt="Assistente com perguntas prontas"></td>
-    <td width="50%"><img src="docs/screenshots/assistente-simulacao.png" alt="Assistente simulando uma compra"></td>
-  </tr>
-</table>
+![Assistente respondendo ao lado da planilha](site/prints/assistente.jpg)
+
+> No print, a resposta do assistente é um texto de exemplo.
 
 ## Outros recursos
 
-- **Lembrete diário:** uma notificação por dia, no horário escolhido, se você ainda não registrou nenhum lançamento.
+- **Modo simples:** uma pergunta de cada vez para criar lançamentos, metas e caixas. Liga no menu Mais.
+- **Lembrete diário:** uma notificação por dia, no horário escolhido, se você ainda não registrou nenhum lançamento ou se há contas vencendo.
 - **Bandeja do sistema:** fechar a janela pode deixar o app na bandeja, e ele pode iniciar junto com o Windows.
-- **Backup:** exporte e importe um arquivo `.json` pelo botão do cabeçalho.
+- **Backup:** exporte e importe um arquivo `.json` pelo menu Mais.
 - **Ocultar saldos:** o botão do olho borra os valores até você passar o mouse em cima.
-- **Tema escuro:** segue o sistema ou a escolha feita no botão do cabeçalho.
+- **Tema escuro:** segue o sistema ou a escolha feita em Mais → Cores da tela.
 - **Atalhos de teclado:** `1` a `5` trocam de tela, `N` cria um lançamento, `/` busca, `←` e `→` mudam o mês, `T` volta para hoje e `?` mostra a lista completa.
 
-![Lembrete diário](docs/screenshots/lembrete.png)
+![Planilha no tema escuro](site/prints/planilha-escuro.jpg)
 
-![Planilha no tema escuro](docs/screenshots/tema-escuro.png)
-
-A interface também funciona em janelas estreitas:
-
-<table>
-  <tr>
-    <td width="25%"><img src="docs/screenshots/celular-planilha.png" alt="Planilha em janela estreita"></td>
-    <td width="25%"><img src="docs/screenshots/celular-dashboard.png" alt="Dashboard em janela estreita"></td>
-    <td width="50%"><img src="docs/screenshots/atalhos.png" alt="Lista de atalhos de teclado"></td>
-  </tr>
-</table>
+![Lista de atalhos de teclado](docs/screenshots/atalhos.jpg)
 
 ## Onde ficam os dados
 
@@ -158,6 +154,6 @@ Documentação:
 | [Design system](docs/design-system.md) | Cores, formas, tipografia e componentes |
 | [Como contribuir](docs/CONTRIBUTING.md) | Branches, commits, pull requests e publicação de versões |
 
-Os prints deste README são gerados com dados de exemplo: `npx vite --config scripts/demo/vite.config.ts` abre o app no navegador com o Tauri simulado.
+Os prints são gerados com dados de exemplo: `npx vite --config scripts/demo/vite.config.ts` abre o app no navegador com o Tauri simulado, e `node scripts/site-prints.mjs http://localhost:<porta>` tira todos de novo.
 
 Feito com Tauri 2, React 19, TypeScript, Vite, Tailwind CSS 4, shadcn/ui, Recharts, TanStack Router e llama.cpp.

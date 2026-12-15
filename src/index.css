@@ -435,3 +435,41 @@
 .dark .papel-pontilhado {
   background-image: radial-gradient(color-mix(in oklch, var(--contorno) 22%, transparent) 1px, transparent 1px);
 }
+/*
+ * Impressão (Exportar → Imprimir ou Ctrl+P): só a tela, sem menus, painéis, janelas nem botões; folha em pé, encolhida para um mês da planilha caber numa página (os outros meses da tela vão um por página), encolhida para um mês caber numa página,
+ * papel branco e as cores das colunas mantidas. O tema escuro vira claro antes (useImpressaoClara).
+ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  :root {
+    --background: oklch(1 0 0);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .fixed,
+  main [data-size^='icon'],
+  main [data-slot='checkbox'] {
+    display: none !important;
+  }
+  .sticky {
+    position: static !important;
+  }
+  main {
+    padding: 0 !important;
+    zoom: 0.72;
+  }
+  main td,
+  main th {
+    padding-block: 1px !important;
+  }
+  tr,
+  main [data-slot='card'] {
+    break-inside: avoid;
+  }
+  [class*='shadow-bloco'] {
+    box-shadow: none !important;
+  }
+}

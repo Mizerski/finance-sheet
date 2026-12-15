@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { useAPagar } from '@/features/a-pagar/hooks/useAPagar'
 import type { ListaAPagar } from '@/features/a-pagar/utils/a-pagar'
+import { useModoExemplo } from '@/features/boas-vindas/context/exemplo-context'
 import { resumirMeta } from '@/features/economias/utils/aportes'
 import { metaPrincipal } from '@/features/economias/utils/marcos'
 import { paraDataISO } from '@/shared/lib/datas'
@@ -47,6 +48,7 @@ function contasDoLembrete(lista: ListaAPagar): ContasDoLembrete | null {
 export function useLembrete() {
   const { estado } = useFinancas()
   const { lista } = useAPagar()
+  const { ativo: nosDadosDeExemplo } = useModoExemplo()
   const [prefs, setPrefs] = useState<PreferenciasLembrete | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const atual = useRef({ prefs, estado, lista })
@@ -70,10 +72,10 @@ export function useLembrete() {
   const assinatura = useMemo(() => JSON.stringify(estado.lancamentos), [estado.lancamentos])
   const assinaturaInicial = useRef(assinatura)
   useEffect(() => {
-    if (!prefs || assinatura === assinaturaInicial.current) return
+    if (!prefs || nosDadosDeExemplo || assinatura === assinaturaInicial.current) return
     assinaturaInicial.current = assinatura
     alterar({ ultimoRegistro: paraDataISO(new Date()) })
-  }, [assinatura, alterar, prefs])
+  }, [assinatura, alterar, prefs, nosDadosDeExemplo])
 
   const bandeja = prefs?.bandeja
   useEffect(() => {
@@ -86,7 +88,7 @@ export function useLembrete() {
     if (!ativo) return
     async function conferir() {
       const { prefs: p, estado: e, lista: l } = atual.current
-      if (!p) return
+      if (!p || nosDadosDeExemplo) return
       const agora = new Date()
       const foco = document.hasFocus()
       const contas = contasDoLembrete(l)
@@ -102,7 +104,7 @@ export function useLembrete() {
     conferir()
     const id = setInterval(conferir, INTERVALO_MS)
     return () => clearInterval(id)
-  }, [ativo, alterar])
+  }, [ativo, alterar, nosDadosDeExemplo])
 
   /** Mostra o lembrete agora, sem contar como o aviso do dia. */
   async function testar() {

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -6,9 +7,13 @@ import { defineConfig } from 'vite'
 // O CLI do Tauri define TAURI_ENV_* ao rodar o Vite para o app desktop.
 const desktop = Boolean(process.env.TAURI_ENV_PLATFORM)
 
+// A versão do package.json vai para o front (Sobre e Novidades) como __VERSAO_APP__.
+const pacote = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  define: { __VERSAO_APP__: JSON.stringify(pacote.version) },
   // Mantém a saída do Rust visível no terminal do `npm run desktop`.
   clearScreen: false,
   envPrefix: ['VITE_', 'TAURI_ENV_'],

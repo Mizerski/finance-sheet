@@ -1,5 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <!-- Ícone do app: a bolinha terracota do cabeçalho sobre fundo linho (tokens primary e background de src/index.css). -->
-  <rect x="64" y="64" width="896" height="896" rx="224" fill="#f6f3ee" />
-  <circle cx="512" cy="512" r="256" fill="#b1623d" />
+  <!-- Ícone do app: a marca 2×2 num cartão de papel com contorno preto e sombra dura. Gerado por scripts/gerar-marca.mjs. -->
+  <rect x="112" y="112" width="864" height="864" fill="#171613"/>
+  <rect x="48" y="48" width="864" height="864" fill="#171613"/>
+  <rect x="96" y="96" width="768" height="768" fill="#fdfcfa"/>
+  <rect x="132" y="132" width="320" height="320" fill="#d4302e"/>
+  <circle cx="668" cy="292" r="160" fill="#1745c2"/>
+  <path d="M292 508L452 828H132Z" fill="#f6c330"/>
+  <path d="M508 828A320 320 0 0 1 828 508V828Z" fill="#171613"/>
 </svg>

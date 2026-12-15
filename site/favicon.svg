@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Favicon: as quatro formas da marca. Gerado por scripts/gerar-marca.mjs. -->
+  <rect x="0" y="0" width="30" height="30" fill="#d4302e"/>
+  <circle cx="49" cy="15" r="15" fill="#1745c2"/>
+  <path d="M15 34L30 64H0Z" fill="#f6c330"/>
+  <path d="M34 64A30 30 0 0 1 64 34V64Z" fill="#171613"/>
+</svg>

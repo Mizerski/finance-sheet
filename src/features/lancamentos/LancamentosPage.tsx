@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { Plus } from '@/shared/ui/icones'
+import { Plus, Upload } from '@/shared/ui/icones'
+import { MenuExportar } from '@/features/exportacao/components/MenuExportar'
+import { csvDosLancamentos } from '@/features/exportacao/utils/lancamentos'
+import { DialogImportarExtrato } from '@/features/importacao/components/DialogImportarExtrato'
 import { caixasAtivos } from '@/features/caixas/model/caixa'
 import { agruparPorPasta } from '@/features/pastas/utils/grupos'
 import { ocorrenciasPorLancamento, totalPorLancamento } from '@/features/projecao/utils/projecao'
@@ -67,6 +70,7 @@ export function LancamentosPage() {
   const [exclusao, setExclusao] = useState<Selecao>({ aberto: false })
   const [extrato, setExtrato] = useState<Selecao>({ aberto: false })
   const [exclusaoLote, setExclusaoLote] = useState({ aberto: false, quantos: 0 })
+  const [importando, setImportando] = useState(false)
 
   const categorias = useMemo(() => new Map(estado.categorias.map((c) => [c.id, c])), [estado.categorias])
   const tags = useMemo(() => new Map(estado.tags.map((t) => [t.id, t])), [estado.tags])
@@ -260,15 +264,38 @@ export function LancamentosPage() {
             </p>
           </Ajuda>
         }
+        acoes={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="outline" className={BOTAO} onClick={() => setImportando(true)}>
+              <Upload aria-hidden />
+              Importar extrato
+            </Button>
+            {total > 0 && (
+              <MenuExportar
+                arquivos={[
+                  {
+                    rotulo: filtrando ? 'Lançamentos da lista' : 'Todos os lançamentos',
+                    detalhe: `Um por linha (${visiveis.length}), com o total ${quando}`,
+                    nome: 'lancamentos.csv',
+                    conteudo: () => csvDosLancamentos(visiveis, estado, { rotulo: `Total ${quando}`, porLancamento: totais }),
+                  },
+                ]}
+                detalheDaImpressao="A lista como está na tela"
+              />
+            )}
+          </div>
+        }
       />
 
-      <FiltrosLancamentos
-        filtros={filtros}
-        categorias={estado.categorias}
-        tags={estado.tags}
-        comTransferencia={lancamentosDaLista.some(ehTransferencia)}
-        onChange={alterarFiltros}
-      />
+      <div className="print:hidden">
+        <FiltrosLancamentos
+          filtros={filtros}
+          categorias={estado.categorias}
+          tags={estado.tags}
+          comTransferencia={lancamentosDaLista.some(ehTransferencia)}
+          onChange={alterarFiltros}
+        />
+      </div>
 
       <Card className={cn(CARD, 'overflow-hidden')}>
         {visiveis.length > 0 ? (
@@ -309,12 +336,18 @@ export function LancamentosPage() {
         ) : (
           <EstadoVazio
             titulo="Nenhum lançamento ainda"
-            descricao="Cadastre salário, contas fixas e gastos do dia a dia para projetar o ano."
+            descricao="Cadastre salário, contas fixas e gastos do dia a dia para projetar o ano, ou traga o extrato do banco."
             acao={
-              <Button className={BOTAO} onClick={novo}>
-                <Plus />
-                Novo lançamento
-              </Button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button className={BOTAO} onClick={novo}>
+                  <Plus />
+                  Novo lançamento
+                </Button>
+                <Button variant="outline" className={BOTAO} onClick={() => setImportando(true)}>
+                  <Upload aria-hidden />
+                  Importar extrato
+                </Button>
+              </div>
             }
           />
         )}
@@ -335,6 +368,8 @@ export function LancamentosPage() {
           onPausarAviso={setAvisoPausado}
         />
       )}
+
+      <DialogImportarExtrato aberto={importando} onOpenChange={setImportando} />
 
       <DialogExtratoLancamento
         aberto={extrato.aberto}

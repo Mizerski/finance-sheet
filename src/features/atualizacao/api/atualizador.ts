@@ -15,6 +15,11 @@ export async function buscarAtualizacao(): Promise<Atualizacao | null> {
   }
 }
 
+/** A mesma consulta, a pedido da pessoa (Sobre): aqui a falha aparece, para não dizer "está em dia" sem internet. */
+export async function procurarAtualizacao(): Promise<Atualizacao | null> {
+  return check({ timeout: 15_000 })
+}
+
 /**
  * Baixa, instala e reinicia o app. `aoProgredir` recebe de 0 a 1, ou null enquanto o
  * tamanho do download for desconhecido. No Windows o instalador fecha e reabre o app sozinho.

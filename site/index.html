@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Projeção Financeira — quanto dinheiro você vai ter em cada dia</title>
+    <meta
+      name="description"
+      content="App para Windows que mostra o seu saldo dia a dia, de hoje até o fim do ano, e avisa antes de o dinheiro faltar. Seus dados ficam só no seu computador."
+    />
+    <meta property="og:title" content="Projeção Financeira" />
+    <meta property="og:description" content="Veja quanto dinheiro você vai ter em cada dia, de hoje até o fim do ano." />
+    <meta property="og:image" content="prints/planilha.jpg" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preload" href="fontes/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <header class="topo">
+      <div class="largura">
+        <a class="marca" href="#" aria-label="Projeção Financeira">
+          <span class="marca-formas" aria-hidden="true">
+            <i class="forma vermelho"></i><i class="forma circulo azul"></i><i class="forma triangulo amarelo"></i><i class="forma quarto"></i>
+          </span>
+          <span class="marca-nome" aria-hidden="true"><b>Projeção</b><span>Financeira</span></span>
+        </a>
+        <nav aria-label="Seções">
+          <a href="#recursos">O que faz</a>
+          <a href="#seus-dados">Seus dados</a>
+          <a href="#instalar">Como instalar</a>
+          <a class="botao principal" href="https://github.com/Mizerski/finance-sheet/releases/latest">Baixar</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="abertura largura">
+        <div class="texto">
+          <p class="rotulo secundario">App para Windows · grátis</p>
+          <h1>Quanto dinheiro você vai ter <span>em cada dia</span></h1>
+          <p class="sub">
+            Diga o que entra e o que sai. O app mostra o seu saldo dia a dia, de hoje até o fim do ano, e
+            <strong>avisa antes de o dinheiro faltar</strong>.
+          </p>
+          <div class="acoes">
+            <a class="botao principal grande" href="https://github.com/Mizerski/finance-sheet/releases/latest">Baixar para Windows</a>
+            <span class="secundario">Sem cadastro. Seus dados ficam só no seu computador.</span>
+          </div>
+        </div>
+        <img
+          class="print"
+          src="prints/planilha.jpg"
+          width="2160"
+          height="1350"
+          alt="Tela Planilha: saldo de hoje, saldo previsto para o fim do mês, risco do caixa e os meses lado a lado, com entradas, saídas e saldo de cada dia"
+        />
+      </section>
+
+      <section class="promessas" aria-label="O que o app faz">
+        <div>
+          <i class="forma vermelho" aria-hidden="true"></i>
+          <h3>O saldo de cada dia</h3>
+          <p>Como numa planilha, só que pronta: entradas, saídas e o que sobra, dia por dia, até o fim do ano.</p>
+        </div>
+        <div>
+          <i class="forma triangulo azul" aria-hidden="true"></i>
+          <h3>Aviso antes de apertar</h3>
+          <p>O app acha o dia mais apertado pela frente e diz para quantos dias de gastos o dinheiro dá.</p>
+        </div>
+        <div>
+          <i class="forma meia amarelo" aria-hidden="true"></i>
+          <h3>Quanto dá para guardar</h3>
+          <p>Crie metas e veja quanto cabe por mês sem deixar a conta no aperto.</p>
+        </div>
+      </section>
+
+      <div class="largura" id="recursos">
+        <section class="recurso">
+          <div class="texto">
+            <div class="titulo"><i class="forma vermelho" aria-hidden="true"></i><h2>A pagar</h2></div>
+            <p class="conclusao"><strong>Chega de comparar o extrato com a planilha.</strong> As contas do mês viram uma lista: pagou, marcou.</p>
+            <ul>
+              <li>As atrasadas e as de hoje aparecem primeiro, com o total que falta.</li>
+              <li>A fatura do cartão entra sozinha, no dia do vencimento.</li>
+              <li>Um lembrete por dia avisa do que vence, mesmo com o app fechado na bandeja.</li>
+            </ul>
+          </div>
+          <img class="print" src="prints/a-pagar.jpg" width="2160" height="1350" loading="lazy" alt="Painel A pagar aberto ao lado da planilha, com as contas atrasadas e o valor de cada uma" />
+        </section>
+
+        <section class="recurso invertido">
+          <div class="texto">
+            <div class="titulo"><i class="forma meia amarelo" aria-hidden="true"></i><h2>Economias</h2></div>
+            <p class="conclusao"><strong>Guardar sem ficar no aperto.</strong> Cada meta mostra quanto falta, quando termina e se o valor do mês cabe no seu bolso.</p>
+            <ul>
+              <li>Reserva de emergência calculada pelos seus gastos de verdade.</li>
+              <li>"Posso assumir uma conta nova?": simule uma compra à vista ou parcelada antes de fazer.</li>
+              <li>O risco de cada conta, mês a mês, pelos próximos 12 meses.</li>
+            </ul>
+          </div>
+          <img class="print" src="prints/economias.jpg" width="2160" height="1350" loading="lazy" alt="Tela Economias: risco do caixa, total guardado nas metas, quanto dá para guardar a mais e os cartões de cada meta" />
+        </section>
+
+        <section class="recurso">
+          <div class="texto">
+            <div class="titulo"><i class="forma quarto azul" aria-hidden="true"></i><h2>Dashboard</h2></div>
+            <p class="conclusao"><strong>Para onde o dinheiro foi.</strong> Gastos por categoria, o que era evitável e a curva do saldo no período que você escolher.</p>
+            <ul>
+              <li>Marque cada gasto como necessário ou evitável e veja o total.</li>
+              <li>Várias contas, vale-refeição e cartão de crédito, cada um com o seu saldo.</li>
+              <li>Tem extrato do banco? Importe o arquivo (OFX ou CSV) em vez de digitar.</li>
+            </ul>
+          </div>
+          <img class="print" src="prints/dashboard.jpg" width="2160" height="1350" loading="lazy" alt="Tela Dashboard com os gráficos de entradas e saídas, gastos por categoria e saldo" />
+        </section>
+
+        <section class="recurso invertido">
+          <div class="texto">
+            <div class="titulo"><i class="forma circulo azul" aria-hidden="true"></i><h2>Assistente</h2></div>
+            <p class="conclusao"><strong>Pergunte em português.</strong> "Como está o meu mês?", "Posso comprar isso?", "Quanto gastei com delivery?"</p>
+            <ul>
+              <li>A inteligência artificial roda no seu computador: suas perguntas e seus números não saem dele.</li>
+              <li>Depois de baixar o modelo uma vez, funciona sem internet.</li>
+              <li>É opcional. O app funciona inteiro sem ele.</li>
+            </ul>
+          </div>
+          <img class="print" src="prints/assistente.jpg" width="2160" height="1350" loading="lazy" alt="Painel do assistente respondendo à pergunta Como está o meu mês, ao lado da planilha" />
+        </section>
+
+        <section class="recurso">
+          <div class="texto">
+            <div class="titulo"><i class="forma" aria-hidden="true"></i><h2>Claro <span>ou escuro</span></h2></div>
+            <p class="conclusao"><strong>Do seu jeito.</strong> Tema claro ou escuro, atalhos de teclado para tudo e um modo simples, que faz uma pergunta de cada vez.</p>
+            <ul>
+              <li>Exporte para o Excel ou imprima a planilha em PDF.</li>
+              <li>Comece pelos dados de exemplo, sem cadastrar nada, para ver como funciona.</li>
+            </ul>
+          </div>
+          <img class="print" src="prints/planilha-escuro.jpg" width="2160" height="1350" loading="lazy" alt="Tela Planilha no tema escuro" />
+        </section>
+      </div>
+
+      <section class="seus-dados" id="seus-dados">
+        <div class="largura">
+          <p class="rotulo">Privacidade</p>
+          <h2>Seus dados <span>são seus</span></h2>
+          <div class="grade">
+            <div class="cartao">
+              <i class="forma vermelho" aria-hidden="true"></i>
+              <h3>Sem cadastro</h3>
+              <p>Não tem conta, login nem senha. Abriu, usou.</p>
+            </div>
+            <div class="cartao">
+              <i class="forma circulo azul" aria-hidden="true"></i>
+              <h3>Tudo no computador</h3>
+              <p>Seus lançamentos ficam num arquivo na sua máquina. Nada vai para servidor nenhum.</p>
+            </div>
+            <div class="cartao">
+              <i class="forma triangulo amarelo" aria-hidden="true"></i>
+              <h3>Sem senha do banco</h3>
+              <p>O app não se conecta ao seu banco. Você lança à mão ou importa o extrato que baixou.</p>
+            </div>
+            <div class="cartao">
+              <i class="forma quarto" style="color: var(--papel)" aria-hidden="true"></i>
+              <h3>Backup quando quiser</h3>
+              <p>Salve uma cópia de tudo num arquivo e leve para outro computador.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="instalar largura" id="instalar">
+        <p class="rotulo secundario">Windows 10 e 11</p>
+        <h2>Como instalar</h2>
+        <ol class="passos">
+          <li>
+            <h3>Baixe o instalador</h3>
+            <p>Na página de download, escolha o arquivo que termina em <strong>_x64-setup.exe</strong>.</p>
+          </li>
+          <li>
+            <h3>Abra o arquivo</h3>
+            <p>O Windows pode dizer que não conhece o app. Clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>.</p>
+          </li>
+          <li>
+            <h3>Comece em um minuto</h3>
+            <p>Diga o saldo de hoje, o que entra e as contas de todo mês. Ou abra os dados de exemplo para conhecer.</p>
+          </li>
+        </ol>
+        <p class="aviso">
+          <strong>Por que o Windows avisa?</strong> O instalador ainda não tem assinatura digital paga, então o Windows não reconhece quem fez.
+          O código do app é público e pode ser conferido no GitHub.
+        </p>
+        <p style="margin-top: 32px">
+          <a class="botao principal grande" href="https://github.com/Mizerski/finance-sheet/releases/latest">Baixar para Windows</a>
+        </p>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      <div class="largura">
+        <span class="secundario">Projeção Financeira · feito por Mizerski</span>
+        <a class="botao" href="https://github.com/Mizerski/finance-sheet">Código no GitHub</a>
+      </div>
+    </footer>
+    <div class="faixa" aria-hidden="true"><i></i><i></i><i></i></div>
+  </body>
+</html>
