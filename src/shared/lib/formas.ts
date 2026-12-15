@@ -14,6 +14,7 @@ export interface FormaDaPagina {
  * a economia leva o amarelo, que é a cor dela nas tabelas e gráficos.
  */
 export const FORMA_PAGINA = {
+  hoje: { forma: 'circulo', cor: 'amarelo' },
   planilha: { forma: 'quadrado', cor: 'vermelho' },
   lancamentos: { forma: 'circulo', cor: 'azul' },
   organizacao: { forma: 'triangulo', cor: 'tinta' },

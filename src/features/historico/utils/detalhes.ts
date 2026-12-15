@@ -186,10 +186,13 @@ export function parteDoCaixa(caixa: Caixa, dados: DadosFinancas, titulo?: string
 }
 
 /** Categoria, tag ou pasta: nome, de que tipo e, na tag, se o gasto dava para evitar. */
-export function parteDoCadastro(item: { nome: string } & Partial<Pick<Categoria, 'tipo'> & Pick<Tag, 'evitavel'>>): ParteDetalhe {
+export function parteDoCadastro(
+  item: { nome: string } & Partial<Pick<Categoria, 'tipo' | 'orcamentoCentavos'> & Pick<Tag, 'evitavel'>>,
+): ParteDetalhe {
   const linhas = [linha('Nome', item.nome)]
   if (item.tipo) linhas.push(linha('Para', item.tipo === 'entrada' ? 'Entradas' : 'Saídas'))
   if (item.evitavel !== undefined) linhas.push(linha('Dava para evitar?', item.evitavel ? 'Sim' : 'Não'))
+  if (item.orcamentoCentavos) linhas.push(linha('Limite por mês', formatarBRL(item.orcamentoCentavos)))
   return { linhas }
 }
 

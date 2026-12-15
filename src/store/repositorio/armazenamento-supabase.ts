@@ -327,6 +327,7 @@ async function carregarDados(supabase: SupabaseClient, usuarioId: string): Promi
     tags: tags.map(({ id, nome, cor, evitavel }) => ({ id, nome, cor, evitavel })),
     pastas: pastas.map(({ id, nome, cor }) => ({ id, nome, cor })),
     atividades,
+    tarefas: [],
   }
 }
 
@@ -438,6 +439,8 @@ function persistir(
         throw new Error('Importar backup só está disponível no app desktop.')
       }
     case 'dados/carregar':
+    case 'tarefa/salvar':
+    case 'tarefa/excluir':
     case 'saldos/alternarVisibilidade':
       return null
   }

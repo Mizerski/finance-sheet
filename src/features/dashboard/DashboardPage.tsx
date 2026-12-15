@@ -1,7 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useVisao } from '@/features/caixas/hooks/useVisao'
+import { CardOrcamento } from '@/features/categorias/components/CardOrcamento'
+import { orcamentosDoMes } from '@/features/categorias/utils/orcamento'
 import { resumirMeta } from '@/features/economias/utils/aportes'
+import { BotaoFechamento } from '@/features/fechamento/components/BotaoFechamento'
+import { mesAnterior } from '@/features/fechamento/utils/fechamento'
 import { CardMetaPrincipal } from '@/features/economias/components/CardMetaPrincipal'
 import { metaPrincipal, progressoDaMeta } from '@/features/economias/utils/marcos'
 import {
@@ -35,6 +39,7 @@ import {
   diasDoPeriodo,
   limitarPeriodo,
   NO_PERIODO,
+  periodoDe,
   periodoDoAno,
   rotuloDoPeriodo,
   tipoDoPeriodo,
@@ -44,7 +49,8 @@ import { agrupamentoPara, agrupar } from './utils/relatorio'
 
 /**
  * Categorias, tags e pastas são de todos os caixas; saldos, metas e gastos são da visão. Sem `?pasta=`, detalha a
- * pasta que mais gastou; só compara com o período anterior se ele foi todo calculado.
+ * pasta que mais gastou; só compara com o período anterior se ele foi todo calculado. O orçamento é sempre de um mês:
+ * o do período, se ele for um mês, senão o de hoje.
  */
 export function DashboardPage() {
   const { estado } = useFinancas()
@@ -98,6 +104,11 @@ export function DashboardPage() {
       anteriorCentavos: comparavel ? totalEvitavel(gastosPorTag(diasAnteriores, estado.tags)) : null,
     }
   }, [periodo, projecoesDoRelatorio, porTag, resumoGastos, estado.tags])
+  const mesDoOrcamento = useMemo(() => (tipoDoPeriodo(periodo) === 'mes' ? periodo : periodoDe('mes', hoje)), [periodo, hoje])
+  const orcamentos = useMemo(
+    () => orcamentosDoMes(diasNoPeriodo(projecoesDoRelatorio, mesDoOrcamento), estado.categorias, hoje),
+    [projecoesDoRelatorio, mesDoOrcamento, estado.categorias, hoje],
+  )
   const abertura = resumo.saldoInicial
 
   const principal = useMemo(() => {
@@ -134,7 +145,12 @@ export function DashboardPage() {
             `Sem dados antes de ${formatarData(dataInicial)}`
           )
         }
-        acoes={<SeletorPeriodo periodo={periodo} intervalo={intervalo} hoje={hoje} onChange={irPara} />}
+        acoes={
+          <>
+            <BotaoFechamento mes={tipoDoPeriodo(periodo) === 'mes' && de <= hoje ? de : mesAnterior(hoje)}>Fechamento</BotaoFechamento>
+            <SeletorPeriodo periodo={periodo} intervalo={intervalo} hoje={hoje} onChange={irPara} />
+          </>
+        }
       />
 
       <Indicadores resumo={resumo} evitaveis={evitaveis} periodo={periodo} />
@@ -145,6 +161,7 @@ export function DashboardPage() {
         <GraficoSaldo dados={grupos} unidade={unidade} className="lg:col-span-2" />
         <GraficoEntradasSaidas dados={grupos} unidade={unidade} />
         <GraficoSobras dados={grupos} unidade={unidade} />
+        {!ehBeneficio && <CardOrcamento orcamentos={orcamentos} mes={rotuloDoPeriodo(mesDoOrcamento)} className="lg:col-span-2" />}
         <GraficoGastosCategoria gastos={gastos} noPeriodo={noPeriodo} />
         <GraficoGastosTag gastos={porTag} temTags={estado.tags.length > 0} noPeriodo={noPeriodo} />
         <GraficoGastosPasta

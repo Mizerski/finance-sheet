@@ -4,7 +4,11 @@ O app substitui uma planilha de controle financeiro. Cada dia do ano tem entrada
 
 No app desktop os dados ficam só no computador da pessoa, num arquivo local. Não há login nem nuvem.
 
-## Telas (menu à esquerda, atalhos 1 a 5)
+## Telas (menu à esquerda; atalho H para Hoje e 1 a 5 para as outras)
+- **Hoje**: a tela que o app abre. Responde "como estou?" de relance: saldo de hoje, fim do mês e risco; o que falta pagar (atrasadas, de hoje e as próximas, com o check para marcar); os próximos 14 dias com o saldo depois de cada um; o mês até agora (entrou, saiu, sobrou, onde mais gastou e categoria que passou do limite) e a meta principal.
+
+- **Fechamento do mês**: botão "Como novembro fechou" na tela Hoje ou "Fechamento" no Dashboard. Abre uma nota do mês: quanto sobrou, entrou, saiu e foi para as metas (com a diferença para o mês anterior), as categorias que gastaram mais ou menos, onde foi o dinheiro e os limites combinados. As setas trocam de mês; no mês de hoje, a comparação vai até o mesmo dia do mês anterior.
+
 1. **Planilha**: os dias do ano, mês a mês.
 2. **Lançamentos**: a lista de tudo que entra e sai, com busca e filtros.
 3. **Organização**: categorias, tags, pastas e caixas (abas).
@@ -64,6 +68,7 @@ Na primeira vez, o app abre com as **boas-vindas**, que fazem esses passos em qu
 - Mostra as **atrasadas** (com "Já paguei todas"), as de **hoje** e as que **ainda vão vencer** no mês; as pagas ficam recolhidas embaixo e dá para desmarcar.
 - Ao marcar, a conta é riscada e sai da lista, indo para as pagas.
 - Marcar como paga só registra que pagou: não muda o saldo nem a projeção. Se pagou outro valor ou em outro dia, use "Mudar de dia" ou "Outro valor" no dia da Planilha.
+- **Tarefas soltas**: no topo do painel, em **Anotar uma tarefa**, dá para escrever um lembrete que não é conta (ex.: "ligar para o banco") e, se quiser, marcar um dia. Elas ficam no grupo **Tarefas**; marcar o quadradinho passa para **as tarefas feitas**, e a lixeira apaga. Tarefa com o dia chegado ou atrasada conta no número vermelho do botão A pagar. Não têm valor e não mudam o saldo.
 - No dia da Planilha, cada conta da lista tem um quadradinho para marcar como paga, e diz "pago" ou "a pagar".
 - No app desktop, o lembrete diário também avisa das contas atrasadas ou que vencem hoje (Mais → Lembrete diário → Contas da lista A pagar).
 
@@ -72,6 +77,7 @@ Na primeira vez, o app abre com as **boas-vindas**, que fazem esses passos em qu
 
 ## Organização
 - **Categorias**: de entrada ou de saída, cada uma com cor. Servem para os gráficos de gastos.
+- **Orçamento (limite por mês)**: ao criar ou editar uma categoria de saída (Organização → Categorias → lápis), dá para combinar um **Limite por mês** (opcional; o app sugere a média dos últimos meses). O Dashboard mostra o card **Orçamento** com cada categoria que tem limite: o que já saiu no mês, o que ainda está lançado até o fim do mês e quanto sobra. Avisa **Vai passar** quando o mês fecha acima do limite com o que já está lançado, e **Passou** quando o que já saiu passou dele. O limite não muda o saldo nem a projeção. Para tirar, apague o valor (R$ 0,00).
 - **Tags**: só em saídas, no máximo uma por lançamento. Dizem se o gasto era necessário ou evitável (ex.: "Superficial"). Tag marcada como **evitável** entra no total de gastos evitáveis do Dashboard.
 - **Pastas**: só organizam a lista de lançamentos em grupos (ex.: "Casa", "Viagem"). Não mudam a projeção.
 - **Caixas**: veja abaixo.
@@ -131,7 +137,7 @@ Na primeira vez, o app abre com as **boas-vindas**, que fazem esses passos em qu
 - Saldo inicial e Conferir saldo não mudam o risco de verdade: só corrigem a planilha para bater com o banco.
 
 ## Dashboard
-- Escolha o período no topo (dia, semana, mês ou ano). Mostra entradas, saídas, menor saldo, gastos evitáveis, meta principal e gráficos: entradas vs saídas, saldo, sobras, gastos por categoria, por tag, por pasta e por ano.
+- Escolha o período no topo (dia, semana, mês ou ano). Mostra entradas, saídas, menor saldo, gastos evitáveis, meta principal, o orçamento do mês (as categorias com limite; com o período num mês, o daquele mês; senão, o mês de hoje) e gráficos: entradas vs saídas, saldo, sobras, gastos por categoria, por tag, por pasta e por ano.
 
 ## Outras funções do app desktop
 - **Backup**: botão Mais no cabeçalho → Backup → "Exportar backup" salva um arquivo com todos os dados; "Importar backup" troca os dados atuais pelos do arquivo. Faça backup de vez em quando e guarde em outro lugar.

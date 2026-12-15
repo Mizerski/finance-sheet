@@ -20,6 +20,28 @@ export interface NovidadesDaVersao {
  */
 export const NOVIDADES: NovidadesDaVersao[] = [
   {
+    versao: '0.11.0',
+    data: '2026-12-14',
+    itens: [
+      {
+        titulo: 'Tela Hoje',
+        texto: 'O app agora abre numa tela que resume o dia: quanto você tem, o que falta pagar, os próximos 14 dias, o mês até agora e a meta principal. A Planilha continua no menu, com o atalho 1; a Hoje abre com a tecla H.',
+      },
+      {
+        titulo: 'Fechamento do mês',
+        texto: 'Veja como cada mês fechou e o que mudou em relação ao anterior: quanto sobrou, quais categorias gastaram mais ou menos e se os limites foram cumpridos. Abre pela tela Hoje ou pelo Dashboard.',
+      },
+      {
+        titulo: 'Tarefas no A pagar',
+        texto: 'Anote no painel A pagar o que não é conta, como “ligar para o banco”, com ou sem dia marcado, e risque quando fizer.',
+      },
+      {
+        titulo: 'Orçamento por categoria',
+        texto: 'Combine um limite por mês para uma categoria (ao editar a categoria). O Dashboard mostra quanto já foi e avisa antes de o mês passar do limite.',
+      },
+    ],
+  },
+  {
     versao: '0.10.0',
     data: '2026-12-14',
     itens: [

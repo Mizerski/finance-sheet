@@ -140,6 +140,7 @@ Sem categoria: `#a39a8e`.
 
 | Tela | Forma |
 |---|---|
+| Hoje | círculo amarelo |
 | Planilha | quadrado vermelho |
 | Lançamentos | círculo azul |
 | Organização | triângulo preto |
@@ -157,6 +158,7 @@ Sem categoria: `#a39a8e`.
 | Quanto dá para guardar (com a reserva de emergência dentro, `CardGuardar`) | amarelo, quarto de círculo; a reserva é a metade da direita, com quadrado amarelo no título |
 | Sugestões | azul, círculo amarelo |
 | Contas grandes pela frente | vermelho, triângulo papel |
+| Orçamento do mês (`CardOrcamento`) | vermelho com quarto de círculo papel; cada categoria numa linha: `PontoCor` e nome, a conclusão à direita ("Sobram R$ …", ou "Vai passar"/"Passou" em `text-negativo` semibold), a `BarraOrcamento` (12px, contorno de 1,5px: já saiu em `bg-vermelho`, ainda vem em `bg-saida-suave`, livre em `bg-muted`; passou, um traço preto marca o limite) e "R$ X de R$ Y" em texto pequeno; legenda em `ROTULO` no rodapé |
 | Categorias de entrada / saída, gastos por categoria | azul com círculo papel / vermelho com quadrado papel |
 | Tags | amarelo, triângulo |
 | Pastas | preto, quadrado amarelo |
@@ -167,6 +169,8 @@ Sem categoria: `#a39a8e`.
 | Assistente (painel lateral, só desktop) | preto com as três formas da marca (círculo azul, triângulo amarelo, quadrado vermelho) |
 | Histórico (aba de Organização) | preto com círculo vermelho |
 | A pagar (painel lateral) | vermelho com círculo papel |
+| Fechamento do mês (`DialogFechamento`) | dialog de 28rem com o cupom do extrato: o grupo "‹ novembro de 2026 ›" em cima, "Sobrou em novembro" em `VALOR_DESTAQUE` com a diferença para o mês anterior embaixo; partes tracejadas "O mês em números" (valor na cor de entrada/saída/economia e, embaixo, "R$ X a mais/a menos" em texto pequeno), "O que mudou nos gastos" (`PontoCor`, nome e seta ↑/↓ de 12px com a diferença escrita, sem cor), "Onde foi o dinheiro" e "Limites combinados" ("Passou R$ X" em `text-negativo` semibold). Abre por um botão outline com o ícone de recibo |
+| Tela Hoje | o `ResumoPlanilha` no topo; A pagar (vermelho com círculo papel: grupos Atrasadas, Hoje e Depois em `ROTULO` sobre `bg-muted`, as mesmas linhas com checkbox do painel); Próximos 14 dias (preto com quarto vermelho: uma linha por dia com movimento, o dia num bloco à esquerda com régua preta, os itens com o valor na cor de entrada/saída/economia e o saldo à direita sobre o fundo do nível do risco); Mês até agora (azul com quadrado vermelho: entrou, saiu e sobrou lado a lado em `VALOR_DESTAQUE`, alerta de limite em `text-negativo`, "Onde mais gastou" com `PontoCor`) e a meta principal |
 
 - A marca (`Marca`) é quadrado vermelho, círculo azul e triângulo amarelo, com o nome em duas linhas.
 - `Composicao` é a grade 4×4 de cartaz das telas avulsas (login, carregamento). `EstadoVazio` mostra três formas soltas.
@@ -248,8 +252,8 @@ Sem categoria: `#a39a8e`.
 | Grupo de controles (‹ 2026 ›) | `GRUPO` no contêiner e `BOTAO_GRUPO` nos botões, com divisórias `border-x-2` |
 | Controle segmentado | `ControleSegmentado`: faixa com contorno, divisórias, ativa em bloco preto (ou `corAtiva`) |
 | Menu lateral (a partir de 64rem) | coluna presa à esquerda, altura toda, `bg-card` com `border-r-2 border-contorno`; no topo, a marca do menu (as quatro formas num quadrado 2×2 e "Projeção" extrabold sobre "Financeira" light) com régua preta; "+ Novo lançamento" na largura toda (preto com sombra vermelha); títulos de seção em `ROTULO` ("Telas", "Caixas" com "Gerenciar caixas"); cada tela numa linha de 36px com o **ícone** (24px), o nome e o número do atalho num quadradinho, hover amarelo, a aberta em bloco preto afundado; os caixas na lista do seletor, entre réguas pretas, rolando por dentro quando são muitos; embaixo, depois de régua preta, A pagar (✓, papel), Assistente (robô, bloco preto) e Mais (☰) em blocos com sombra, nome em caixa alta e a tecla (N, P, A) no quadradinho, e "Recolher" em `ROTULO`. Recolhido (6rem; sempre abaixo de 80rem): as formas da marca, e cada item com o ícone e o nome pequeno embaixo (nunca só o desenho); o caixa vira carteira com a bolinha da cor e o nome |
-| Barra de telas embaixo (abaixo de 64rem) | presa embaixo, `bg-card` com régua preta em cima e divisórias de contorno; cinco células de 64px de altura com a forma e o nome em caixa normal (para caber inteiro em 360px); a ativa em bloco preto. A página ganha folga embaixo (`pb-24`) |
-| A pagar (cabeçalho e painel) | botão em bloco como o "Mais", com um quadradinho de ✓ e "A pagar" (só o quadradinho abaixo de 30rem); a quantidade de atrasadas e de hoje num bloco vermelho com contorno; aberto, afundado em amarelo. O painel tem o formato do assistente: no topo, "Falta pagar" (vermelho) e "Já pagas" lado a lado; atrasadas numa `CaixaDestaque` vermelha com "Já paguei todas"; grupos com contorno e `shadow-bloco-sm`, título em `ROTULO` sobre `bg-muted` com o total; cada linha é um rótulo com checkbox de 24px, nome em semibold, "venceu há 3 dias" (vermelho) ou "vence em 05/12", e o valor em `text-saida`; a paga fica riscada e cinza. As pagas ficam num `MaisDetalhes` |
+| Barra de telas embaixo (abaixo de 64rem) | presa embaixo, `bg-card` com régua preta em cima e divisórias de contorno; seis células de 64px de altura com a forma e o nome em caixa normal (abaixo de 34rem, os nomes compridos abreviados: "Lançam.", "Organiz."); a ativa em bloco preto. A página ganha folga embaixo (`pb-24`) |
+| A pagar (cabeçalho e painel) | botão em bloco como o "Mais", com um quadradinho de ✓ e "A pagar" (só o quadradinho abaixo de 30rem); a quantidade de atrasadas e de hoje num bloco vermelho com contorno; aberto, afundado em amarelo. O painel tem o formato do assistente: no topo, "Falta pagar" (vermelho) e "Já pagas" lado a lado; atrasadas numa `CaixaDestaque` vermelha com "Já paguei todas"; grupos com contorno e `shadow-bloco-sm`, título em `ROTULO` sobre `bg-muted` com o total; cada linha é um rótulo com checkbox de 24px, nome em semibold, "venceu há 3 dias" (vermelho) ou "vence em 05/12", e o valor em `text-saida`; a paga fica riscada e cinza. As pagas ficam num `MaisDetalhes`. Tarefas soltas: no topo, "Anotar uma tarefa" (rótulo em `ROTULO`, campo e botão principal "+ Anotar" na mesma linha; o dia, num `SeletorData`, só aparece depois de digitar); o grupo "Tarefas" tem o formato dos grupos de contas, sem total, com a lixeira à direita de cada linha e "atrasada há 3 dias" em vermelho |
 | Mais (cabeçalho) | bloco como o seletor de caixa, com ☰ e "Mais" (só a palavra abaixo de 30rem); abre uma lista de itens de 48px com ícone, nome e uma linha de detalhe ("Ligado, a partir das 20:00"). O que não é tela (cores, lembrete, backup, atalhos, sair) mora ali, nunca como ícone solto no cabeçalho |
 | Novo lançamento (cabeçalho) | botão principal (preto com sombra vermelha) "+ Novo lançamento", que encurta para "+ Novo" onde falta espaço; sempre à vista em qualquer largura |
 | Badge | canto reto, borda de 1,5px, caixa alta |

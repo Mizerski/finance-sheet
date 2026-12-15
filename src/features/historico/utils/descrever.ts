@@ -1,4 +1,5 @@
 import { jaEsta, type RefContaAPagar } from '@/features/a-pagar/model/conta-a-pagar'
+import type { Tarefa } from '@/features/a-pagar/model/tarefa'
 import { ehCartao, ehInvestimento, type Caixa } from '@/features/caixas/model/caixa'
 import type { MetaEconomia } from '@/features/economias/model/meta'
 import { descreverRecorrencia, ROTULO_NATUREZA, ROTULO_TIPO } from '@/features/lancamentos/constants/textos'
@@ -653,7 +654,9 @@ function descreverCaixa(caixa: Caixa, dados: DadosFinancas): DescricaoAtividade 
 }
 
 /** Categoria, tag ou pasta: criar, renomear, mudar a cor ou outra edição. */
-function descreverCadastro<T extends { id: string; nome: string; cor: string; tipo?: 'entrada' | 'saida'; evitavel?: boolean }>(
+function descreverCadastro<
+  T extends { id: string; nome: string; cor: string; tipo?: 'entrada' | 'saida'; evitavel?: boolean; orcamentoCentavos?: number },
+>(
   item: T,
   lista: T[],
   nomeDoTipo: string,
@@ -667,7 +670,19 @@ function descreverCadastro<T extends { id: string; nome: string; cor: string; ti
   if (antes.nome !== item.nome) linhas.push({ rotulo: 'Nome', antes: antes.nome, valor: item.nome })
   if (antes.cor !== item.cor) linhas.push({ rotulo: 'Cor', antes: antes.cor, valor: item.cor })
   if (antes.evitavel !== item.evitavel) linhas.push({ rotulo: 'Dava para evitar?', antes: antes.evitavel ? 'Sim' : 'Não', valor: item.evitavel ? 'Sim' : 'Não' })
+  const limite = (centavos?: number) => (centavos ? formatarBRL(centavos) : 'Sem limite')
+  if (antes.orcamentoCentavos !== item.orcamentoCentavos) {
+    linhas.push({ rotulo: 'Limite por mês', antes: limite(antes.orcamentoCentavos), valor: limite(item.orcamentoCentavos) })
+  }
   const detalhe = { partes: [{ titulo: 'O que mudou', linhas }, { ...parte, titulo: 'Como ficou' }] }
+  if (linhas.length === 1 && antes.orcamentoCentavos !== item.orcamentoCentavos) {
+    const texto = !item.orcamentoCentavos
+      ? `Tirou o limite da ${nomeDoTipo} ${item.nome}`
+      : antes.orcamentoCentavos
+        ? `Mudou o limite da ${nomeDoTipo} ${item.nome} de ${formatarBRL(antes.orcamentoCentavos)} para ${formatarBRL(item.orcamentoCentavos)} por mês`
+        : `Combinou um limite de ${formatarBRL(item.orcamentoCentavos)} por mês para a ${nomeDoTipo} ${item.nome}`
+    return { ...base, texto, detalhe }
+  }
   if (antes.nome !== item.nome) return { ...base, texto: `Mudou o nome da ${nomeDoTipo} ${antes.nome} para ${item.nome}`, detalhe }
   if (antes.cor !== item.cor && iguais({ ...antes, cor: '' }, { ...item, cor: '' })) {
     return { ...base, texto: `Mudou a cor da ${nomeDoTipo} ${item.nome}`, detalhe }
@@ -726,6 +741,30 @@ function nomesNaFrase(texto: string, antes: DadosFinancas, acao: AcaoFinancas): 
     .filter((nome) => nome.trim().length >= 2 && normalizado.includes(nome.toLocaleLowerCase('pt-BR')))
     .filter((nome) => regexDosNomes([nome]).test(texto))
     .sort((a, b) => b.length - a.length)
+}
+
+function parteDaTarefa(t: Tarefa): ParteDetalhe {
+  return {
+    linhas: [
+      { rotulo: 'Tarefa', valor: t.texto },
+      { rotulo: 'Para o dia', valor: t.data ? formatarData(t.data) : 'Sem data' },
+      { rotulo: 'Feita', valor: t.feitaEm ? `Sim, em ${formatarData(t.feitaEm)}` : 'Não' },
+    ],
+  }
+}
+
+/** "Anotou a tarefa “Ligar para o banco” para 20/12", "Fez a tarefa …", "Voltou a tarefa … para a lista". */
+function descreverTarefa(depois: Tarefa, antes: Tarefa | undefined): DescricaoAtividade | null {
+  const base = { tipo: 'organizacao' as const, detalhe: { partes: [parteDaTarefa(depois)] } }
+  const nome = `“${depois.texto}”`
+  if (!antes) return { ...base, texto: `Anotou a tarefa ${nome}${depois.data ? ` para ${dataCurta(depois.data)}` : ''}` }
+  if (iguais(antes, depois)) return null
+  if (!antes.feitaEm && depois.feitaEm) return { ...base, texto: `Fez a tarefa ${nome}` }
+  if (antes.feitaEm && !depois.feitaEm) return { ...base, texto: `Voltou a tarefa ${nome} para a lista` }
+  if (antes.data !== depois.data && antes.texto === depois.texto) {
+    return { ...base, texto: depois.data ? `Mudou a tarefa ${nome} para ${dataCurta(depois.data)}` : `Tirou a data da tarefa ${nome}` }
+  }
+  return { ...base, texto: `Mudou a tarefa “${antes.texto}”${antes.texto === depois.texto ? '' : ` para ${nome}`}` }
 }
 
 /** "Marcou Aluguel de 05/11 como pago", "Desmarcou a fatura do cartão Nubank de 10/12". */
@@ -816,6 +855,12 @@ function descreverSemNomes(antes: DadosFinancas, acao: AcaoFinancas): DescricaoA
       return descreverExclusaoDeCadastro('pastaId', antes.pastas.find((p) => p.id === acao.id), 'pasta', antes)
     case 'pagamento/marcar':
       return descreverPagamento(acao.ref, acao.pago, antes)
+    case 'tarefa/salvar':
+      return descreverTarefa(acao.tarefa, antes.tarefas.find((t) => t.id === acao.tarefa.id))
+    case 'tarefa/excluir': {
+      const tarefa = antes.tarefas.find((t) => t.id === acao.id)
+      return tarefa ? { tipo: 'organizacao', texto: `Apagou a tarefa “${tarefa.texto}”`, detalhe: { partes: [parteDaTarefa(tarefa)] } } : null
+    }
     case 'dados/importar': {
       const d = acao.dados
       const linhas = [

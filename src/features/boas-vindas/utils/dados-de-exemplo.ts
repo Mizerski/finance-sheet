@@ -58,18 +58,24 @@ export function dadosDeExemplo(agora: Date): DadosFinancas {
     faturasPagas: faturasVencidas,
   })
 
-  const cat = (nome: string, cor: string, tipo: TipoMovimento): Categoria => ({ id: novoId(), nome, cor, tipo })
+  const cat = (nome: string, cor: string, tipo: TipoMovimento, limite?: number): Categoria => ({
+    id: novoId(),
+    nome,
+    cor,
+    tipo,
+    ...(limite ? { orcamentoCentavos: limite * 100 } : {}),
+  })
   const C = {
     salario: cat('Salário', '#157a86', 'entrada'),
     beneficio: cat('Benefícios', '#5b9be0', 'entrada'),
     extras: cat('Extras', '#142b6e', 'entrada'),
     moradia: cat('Moradia', '#7a4a26', 'saida'),
     contas: cat('Contas da casa', '#c99a1a', 'saida'),
-    mercado: cat('Mercado', '#ee7a1a', 'saida'),
+    mercado: cat('Mercado', '#ee7a1a', 'saida', 1_100),
     transporte: cat('Transporte', '#1f45c4', 'saida'),
     saude: cat('Saúde', '#2e8b4e', 'saida'),
-    restaurantes: cat('Restaurantes', '#9e1f1f', 'saida'),
-    lazer: cat('Lazer', '#c2378f', 'saida'),
+    restaurantes: cat('Restaurantes', '#9e1f1f', 'saida', 300),
+    lazer: cat('Lazer', '#c2378f', 'saida', 400),
     compras: cat('Compras', '#f0a3b8', 'saida'),
   }
 
@@ -186,5 +192,9 @@ export function dadosDeExemplo(agora: Date): DadosFinancas {
     tags: Object.values(T),
     pastas: Object.values(P),
     atividades: [],
+    tarefas: [
+      { id: novoId(), texto: 'Pedir a segunda via do boleto do condomínio', data: hoje, criadaEm: hoje },
+      { id: novoId(), texto: 'Ligar para o banco sobre a tarifa da conta', criadaEm: hoje },
+    ],
   }
 }

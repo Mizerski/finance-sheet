@@ -29,7 +29,7 @@ export function AtalhosGlobais() {
     requestAnimationFrame(() => document.getElementById(ID_BUSCA)?.focus())
   }
 
-  const abas: MapaAtalhos = Object.fromEntries(ITENS_MENU.map(({ to }, i) => [String(i + 1), () => ir(to)]))
+  const abas: MapaAtalhos = Object.fromEntries(ITENS_MENU.map(({ to, tecla }) => [tecla.toLowerCase(), () => ir(to)]))
 
   useAtalhos({
     ...abas,

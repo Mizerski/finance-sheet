@@ -11,12 +11,12 @@ export function useDadosFinanceiros(): DadosFerramentas {
   const { estado } = useFinancas()
   const { porCaixa, todos, faturas } = useProjecoesDosCaixas()
   const [hoje] = useState(() => paraDataISO(new Date()))
-  const { lancamentos, metas, categorias, tags, pastas } = estado
+  const { lancamentos, metas, categorias, tags, pastas, tarefas } = estado
   const caixas = useMemo(() => estado.caixas.map((c) => paraProjetar(c, faturas)), [estado.caixas, faturas])
 
   return useMemo(
-    () => ({ hoje, caixas, lancamentos, metas, categorias, tags, pastas, porCaixa, todos }),
-    [hoje, caixas, lancamentos, metas, categorias, tags, pastas, porCaixa, todos],
+    () => ({ hoje, caixas, lancamentos, metas, categorias, tags, pastas, tarefas, porCaixa, todos }),
+    [hoje, caixas, lancamentos, metas, categorias, tags, pastas, tarefas, porCaixa, todos],
   )
 }
 

@@ -14,6 +14,7 @@ import { validarBusca } from '@/features/lancamentos/utils/filtros'
 import { validarBuscaDashboard } from '@/features/dashboard/utils/busca'
 import { validarAno } from '@/features/projecao/utils/anos'
 import { LancamentosPage } from '@/features/lancamentos/LancamentosPage'
+import { HojePage } from '@/features/hoje/HojePage'
 import { validarAba } from '@/features/organizacao/utils/aba'
 import { OrganizacaoPage } from '@/features/organizacao/OrganizacaoPage'
 import { PlanilhaPage } from '@/features/planilha/PlanilhaPage'
@@ -28,7 +29,7 @@ const rootRoute = createRootRoute({
     <p className="text-muted-foreground">
       Página não encontrada.{' '}
       <Link to="/" className="underline">
-        Voltar para a planilha
+        Voltar para o começo
       </Link>
     </p>
   ),
@@ -44,10 +45,17 @@ function validarMes(search: Record<string, unknown>): BuscaMes {
   return Number.isInteger(mes) && mes >= 1 && mes <= 12 ? { mes } : {}
 }
 
+/** A tela que o app abre: o resumo de hoje. */
+const hojeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  component: HojePage,
+})
+
 /** `?mes=`: primeiro mês visível na planilha. */
 const planilhaRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/',
+  path: '/planilha',
   validateSearch: validarMes,
   component: PlanilhaPage,
 })
@@ -97,6 +105,7 @@ const dashboardRoute = createRoute({
 })
 
 const routeTree = rootRoute.addChildren([
+  hojeRoute,
   planilhaRoute,
   lancamentosRoute,
   organizacaoRoute,
