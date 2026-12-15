@@ -33,7 +33,13 @@ export function dadosDemo(): DadosFinancas {
     vale: caixa('Vale-refeição', '#2e8b4e', 'beneficio', 120, 2),
   }
 
-  const cat = (nome: string, cor: string, tipo: TipoMovimento): Categoria => ({ id: novoId(), nome, cor, tipo })
+  const cat = (nome: string, cor: string, tipo: TipoMovimento, limite?: number): Categoria => ({
+    id: novoId(),
+    nome,
+    cor,
+    tipo,
+    ...(limite ? { orcamentoCentavos: limite * 100 } : {}),
+  })
   const C = {
     salario: cat('Salário', '#1f45c4', 'entrada'),
     beneficio: cat('Benefícios', '#5b9be0', 'entrada'),
@@ -42,12 +48,12 @@ export function dadosDemo(): DadosFinancas {
     extras: cat('Extras', '#2e8b4e', 'entrada'),
     moradia: cat('Moradia', '#d7322a', 'saida'),
     contas: cat('Contas da casa', '#ee7a1a', 'saida'),
-    mercado: cat('Mercado', '#f5c518', 'saida'),
-    transporte: cat('Transporte', '#1d1c1a', 'saida'),
+    mercado: cat('Mercado', '#f5c518', 'saida', 1_400),
+    transporte: cat('Transporte', '#1d1c1a', 'saida', 700),
     saude: cat('Saúde', '#2e8b4e', 'saida'),
-    restaurantes: cat('Restaurantes', '#9e1f1f', 'saida'),
+    restaurantes: cat('Restaurantes', '#9e1f1f', 'saida', 600),
     lazer: cat('Lazer', '#c2378f', 'saida'),
-    assinaturas: cat('Assinaturas', '#6c3fb5', 'saida'),
+    assinaturas: cat('Assinaturas', '#6c3fb5', 'saida', 200),
     educacao: cat('Educação', '#142b6e', 'saida'),
     compras: cat('Compras', '#f0a3b8', 'saida'),
     pet: cat('Pet', '#7a4a26', 'saida'),
@@ -246,5 +252,6 @@ export function dadosDemo(): DadosFinancas {
     tags: Object.values(T),
     pastas: Object.values(P),
     atividades: [],
+    tarefas: [],
   }
 }

@@ -6,6 +6,8 @@ export interface Categoria {
   /** Cor em hexadecimal, ex.: "#16a34a" */
   cor: string
   tipo: TipoMovimento
+  /** Limite combinado de gastos por mês, só em categoria de saída; ausente = sem limite (a partir da versão 17). */
+  orcamentoCentavos?: number
 }
 
 export const CATEGORIA_DESCONHECIDA = { nome: 'Sem categoria', cor: '#a39a8e' }

@@ -1,6 +1,13 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import type { TipoMovimento } from '@/features/lancamentos/model/lancamento'
+import { useProjecoesDosCaixas } from '@/features/projecao/hooks/useProjecoesDosCaixas'
+import { diasNoPeriodo } from '@/features/projecao/utils/projecao'
+import { CaixaSugestao } from '@/shared/components/CaixaSugestao'
+import { CampoDinheiro } from '@/shared/components/CampoDinheiro'
 import { ControleSegmentado } from '@/shared/components/ControleSegmentado'
+import { paraDataISO } from '@/shared/lib/datas'
+import { formatarBRL } from '@/shared/lib/dinheiro'
+import { deslocar, periodoDe } from '@/shared/lib/periodo'
 import { BOTAO, CAMPO, RODAPE_DIALOG } from '@/shared/lib/estilos'
 import { Button } from '@/shared/ui/button'
 import { DialogClose, DialogFooter } from '@/shared/ui/dialog'
@@ -9,6 +16,7 @@ import { Input } from '@/shared/ui/input'
 import { useFinancas } from '@/store/context/financas-context'
 import type { Categoria } from '../model/categoria'
 import { proximaCorLivre } from '../constants/cores'
+import { mediaMensalDaCategoria } from '../utils/orcamento'
 import { SeletorCor } from './SeletorCor'
 import { COR_ATIVA_TIPO } from '@/features/lancamentos/constants/cores'
 
@@ -26,16 +34,36 @@ const OPCOES_TIPO = [
   { valor: 'entrada' as const, rotulo: 'Entrada', corAtiva: COR_ATIVA_TIPO.entrada },
 ]
 
+/** Quantos meses fechados entram na média que sugere o limite. */
+const MESES_DA_MEDIA = 3
+
+/** Média por mês do que saiu na categoria nos últimos meses fechados (contas no total); 0 sem gastos ou em categoria nova. */
+function useMediaDaCategoria(categoriaId: string | undefined): number {
+  const { todos } = useProjecoesDosCaixas()
+  const [hoje] = useState(() => paraDataISO(new Date()))
+  return useMemo(() => {
+    if (!categoriaId) return 0
+    const ultimo = deslocar(periodoDe('mes', hoje), -1)
+    let primeiro = ultimo
+    for (let i = 1; i < MESES_DA_MEDIA; i++) primeiro = deslocar(primeiro, -1)
+    const dias = diasNoPeriodo(todos, { de: primeiro.de, ate: ultimo.ate }).filter((d) => d.noCalculo)
+    const meses = new Set(dias.map((d) => d.data.slice(0, 7))).size
+    return mediaMensalDaCategoria(dias, categoriaId, meses)
+  }, [todos, categoriaId, hoje])
+}
+
 /**
  * O tipo não muda com a categoria em uso. O submit não sobe para o formulário de lançamento, de onde o dialog pode
- * abrir.
+ * abrir. O limite por mês só existe em categoria de saída; zero = sem limite.
  */
 export function FormularioCategoria({ categoria, tipoInicial = 'saida', onConcluir }: FormularioCategoriaProps) {
   const { estado, dispatch } = useFinancas()
   const [nome, setNome] = useState(categoria?.nome ?? '')
   const [tipo, setTipo] = useState<TipoMovimento>(categoria?.tipo ?? tipoInicial)
   const [cor, setCor] = useState(() => categoria?.cor ?? proximaCorLivre(estado.categorias.map((c) => c.cor)))
+  const [limite, setLimite] = useState(categoria?.orcamentoCentavos ?? 0)
   const [tentouSalvar, setTentouSalvar] = useState(false)
+  const media = useMediaDaCategoria(categoria?.id)
 
   const emUso = categoria ? estado.lancamentos.filter((l) => l.categoriaId === categoria.id).length : 0
 
@@ -56,7 +84,8 @@ export function FormularioCategoria({ categoria, tipoInicial = 'saida', onConclu
       setTentouSalvar(true)
       return
     }
-    const salva = { id: categoria?.id ?? crypto.randomUUID(), nome: nome.trim(), tipo, cor }
+    const salva: Categoria = { id: categoria?.id ?? crypto.randomUUID(), nome: nome.trim(), tipo, cor }
+    if (tipo === 'saida' && limite > 0) salva.orcamentoCentavos = limite
     dispatch({ tipo: 'categoria/salvar', categoria: salva })
     onConcluir(salva)
   }
@@ -98,6 +127,22 @@ export function FormularioCategoria({ categoria, tipoInicial = 'saida', onConclu
         <FieldLabel htmlFor="cat-cor">Cor</FieldLabel>
         <SeletorCor id="cat-cor" valor={cor} onChange={setCor} />
       </Field>
+
+      {tipo === 'saida' && (
+        <Field>
+          <FieldLabel htmlFor="cat-limite">
+            Limite por mês <span className="font-normal text-muted-foreground">(opcional)</span>
+          </FieldLabel>
+          <CampoDinheiro id="cat-limite" centavos={limite} onChange={setLimite} />
+          <FieldDescription>O Dashboard mostra quanto do limite já foi e avisa se o mês vai passar dele.</FieldDescription>
+          {media > 0 && limite === 0 && (
+            <CaixaSugestao titulo="Quanto combinar?" onUsar={() => setLimite(media)}>
+              Nos últimos meses saíram em média <strong className="font-semibold">{formatarBRL(media)}</strong> por mês nesta
+              categoria.
+            </CaixaSugestao>
+          )}
+        </Field>
+      )}
 
       <DialogFooter className={RODAPE_DIALOG}>
         <DialogClose asChild>

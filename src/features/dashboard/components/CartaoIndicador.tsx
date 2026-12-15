@@ -8,6 +8,7 @@ import { Card } from '@/shared/ui/card'
 /**
  * Bloco de cor do cartão, como nos cartazes da Bauhaus. Entradas em azul e saídas em vermelho repetem a cor
  * da série nos gráficos; os saldos ficam no papel, onde o vermelho de negativo tem contraste.
+ * O valor encolhe com a largura do cartão (`cqw`), para um número de seis dígitos nunca ser cortado.
  */
 const TOM = {
   azul: 'bg-azul text-sobre-bloco',
@@ -43,12 +44,12 @@ export function CartaoIndicador({
   const colorido = tom !== 'papel'
 
   return (
-    <Card className={cn(CARD, 'relative gap-3 p-4 sm:p-5', TOM[tom], className)}>
+    <Card className={cn(CARD, '@container relative gap-3 p-4 sm:p-5', TOM[tom], className)}>
       <p className={cn(ROTULO, 'flex items-center justify-between gap-2', !colorido && 'text-muted-foreground')}>
         {rotulo}
         {forma && <Forma forma={forma} cor="tinta" className={cn('size-4', !colorido && 'text-foreground')} />}
       </p>
-      <p className={cn('text-[2rem]', VALOR_DESTAQUE, saldo && VALOR_SALDO, negativo && 'text-negativo')}>{valor}</p>
+      <p className={cn('text-[clamp(1.375rem,12cqw,2rem)]', VALOR_DESTAQUE, saldo && VALOR_SALDO, negativo && 'text-negativo')}>{valor}</p>
       {detalhe && <p className={cn('text-xs', colorido ? 'opacity-90' : 'text-muted-foreground')}>{detalhe}</p>}
     </Card>
   )

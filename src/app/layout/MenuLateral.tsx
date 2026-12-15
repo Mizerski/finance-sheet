@@ -163,11 +163,11 @@ function Telas({ classeItem, recolhido }: { classeItem: string; recolhido: boole
 
   return (
     <nav aria-label="Telas" className="flex flex-col gap-1">
-      {ITENS_MENU.map(({ to, rotulo, icone: Icone }, i) => (
+      {ITENS_MENU.map(({ to, rotulo, tecla, icone: Icone }) => (
         <Link
           key={to}
           to={to}
-          title={`${rotulo} (atalho ${i + 1})`}
+          title={`${rotulo} (atalho ${tecla})`}
           search={buscaPara(to)}
           activeOptions={{ exact: true, includeSearch: false }}
           className={cn(
@@ -181,7 +181,7 @@ function Telas({ classeItem, recolhido }: { classeItem: string; recolhido: boole
         >
           <Icone className="size-6 shrink-0" />
           <span className={cn('max-w-full truncate', !recolhido && 'flex-1')}>{rotulo}</span>
-          {!recolhido && <Tecla>{i + 1}</Tecla>}
+          {!recolhido && <Tecla>{tecla}</Tecla>}
         </Link>
       ))}
     </nav>
@@ -244,8 +244,8 @@ function BotaoNovo({ classeItem, recolhido }: { classeItem: string; recolhido: b
 /** Abre o painel A pagar (tecla P), com a quantidade de atrasadas e de hoje num bloco vermelho. */
 function BotaoAPagarDoMenu({ classeItem, recolhido }: { classeItem: string; recolhido: boolean }) {
   const { aberto, setAberto } = usePainelAPagar()
-  const { lista } = useAPagar()
-  const pendentes = contarPendentesAgora(lista)
+  const { lista, tarefas } = useAPagar()
+  const pendentes = contarPendentesAgora(lista) + tarefas.agora
 
   return (
     <BotaoDoMenu

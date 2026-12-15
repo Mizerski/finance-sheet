@@ -10,6 +10,7 @@ import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/ui/table'
 import { CATEGORIAS_SUGERIDAS, type Categoria } from '../model/categoria'
+import { temLimite } from '../utils/orcamento'
 
 interface CardCategoriasProps {
   tipo: TipoMovimento
@@ -81,6 +82,11 @@ export function CardCategorias({ tipo, categorias, usos, totais, onNova, onUsarS
                     <PontoCor cor={c.cor} className="size-2.5" />
                     {c.nome}
                   </span>
+                  {temLimite(c) && (
+                    <span className="block pl-[1.125rem] text-xs text-muted-foreground tabular-nums">
+                      até {formatarBRL(c.orcamentoCentavos)} por mês
+                    </span>
+                  )}
                 </TableCell>
                 <TableCell className={cn(TABELA.celula, 'text-right text-muted-foreground tabular-nums')}>
                   {usos.get(c.id) ?? 0}

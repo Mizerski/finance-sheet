@@ -82,18 +82,18 @@ async function clicar(texto) {
   await espera(900)
 }
 
-await print('planilha', '/')
-await print('planilha-escuro', '/', { escuro: true })
+await print('planilha', '/planilha')
+await print('planilha-escuro', '/planilha', { escuro: true })
 await print('lancamentos', '/lancamentos')
 await print('economias', '/economias')
 await print('dashboard', '/dashboard')
-await print('a-pagar', '/', {
+await print('a-pagar', '/planilha', {
   antes: async () => {
     await tecla('p')()
     await clicar('pôr na lista')
   },
 })
-await print('assistente', '/', {
+await print('assistente', '/planilha', {
   antes: async () => {
     await tecla('a')()
     await page.type('textarea', 'Como está o meu mês?')
@@ -103,17 +103,17 @@ await print('assistente', '/', {
 })
 /* Os que só o README usa (os outros ele pega de site/prints/). */
 const readme = { pasta: PASTAS.readme }
-await print('planilha-dia', '/', {
+await print('planilha-dia', '/planilha', {
   ...readme,
   antes: async () => {
     await page.click('tr[data-dia][data-no-calculo] button')
     await espera(600)
   },
 })
-await print('novo-lancamento', '/', { ...readme, antes: tecla('n') })
+await print('novo-lancamento', '/planilha', { ...readme, antes: tecla('n') })
 await print('organizacao', '/organizacao', readme)
 await print('caixas', '/organizacao?aba=caixas', readme)
-await print('atalhos', '/', {
+await print('atalhos', '/planilha', {
   ...readme,
   antes: async () => {
     await page.keyboard.type('?')

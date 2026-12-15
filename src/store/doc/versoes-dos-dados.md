@@ -21,3 +21,5 @@ Quando a versão sobe sem conversão, o número novo serve só para um app antig
 | 14 | Extrato de cada atividade do histórico (`detalhe`: valor no topo e linhas em texto, com o antes do que mudou) | Não; as atividades antigas ficam só com a frase |
 | 15 | Lista "A pagar": `lembrarDesde` e `pagos` no lançamento, `faturasPagas` no cartão | Não; sem os campos, nada entra na lista |
 | 16 | Nota (observação livre) no lançamento (`nota`) | Não; sem o campo, o lançamento fica sem nota |
+| 17 | Limite de gastos por mês na categoria de saída (`orcamentoCentavos`) | Não; sem o campo, a categoria fica sem limite |
+| 18 | Tarefas soltas da lista "A pagar" (`tarefas`: texto, dia opcional e dia em que foi feita) | Não; dados e backups antigos começam sem tarefas |

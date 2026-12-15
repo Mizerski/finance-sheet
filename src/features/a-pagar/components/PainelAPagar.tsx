@@ -16,10 +16,12 @@ import { useAPagar, type APagar } from '../hooks/useAPagar'
 import type { ContaAPagar } from '../model/conta-a-pagar'
 import { fixasForaDaLista, inicioDoMes } from '../utils/a-pagar'
 import { LinhaContaAPagar } from './LinhaContaAPagar'
+import { GrupoTarefas, NovaTarefa } from './TarefasAPagar'
 
 /**
  * Painel lateral "A pagar", não modal como o do assistente: as contas marcadas para lembrar, do mês e as atrasadas,
- * para conferir com um clique o que já foi pago. Esc fecha e o foco volta para onde estava.
+ * para conferir com um clique o que já foi pago, e as tarefas soltas que a pessoa anota. Esc fecha e o foco volta
+ * para onde estava.
  */
 export function PainelAPagar() {
   const { aberto, setAberto } = usePainelAPagar()
@@ -52,8 +54,10 @@ export function PainelAPagar() {
 
 function Conteudo({ onFechar }: { onFechar: () => void }) {
   const aPagar = useAPagar()
-  const { lista } = aPagar
-  const vazia = !lista.atrasadas.length && !lista.hoje.length && !lista.proximas.length && !lista.pagas.length
+  const { lista, tarefas } = aPagar
+  const semContas = !lista.atrasadas.length && !lista.hoje.length && !lista.proximas.length && !lista.pagas.length
+  const semTarefas = !tarefas.aFazer.length && !tarefas.feitas.length
+  const vazia = semContas && semTarefas
 
   return (
     <>
@@ -64,7 +68,7 @@ function Conteudo({ onFechar }: { onFechar: () => void }) {
         <div className="flex min-w-0 flex-1 items-center justify-between gap-2 py-2 pr-2 pl-4">
           <div className="flex min-w-0 flex-col gap-1">
             <h2 className={TITULO_CARD}>A pagar</h2>
-            <p className="truncate text-xs text-muted-foreground">Marque o que você já pagou</p>
+            <p className="truncate text-xs text-muted-foreground">Marque o que você já pagou ou fez</p>
           </div>
           <Button variant="ghost" size="icon" className="rounded-full" onClick={onFechar} aria-label="Fechar a lista A pagar" title="Fechar (Esc)">
             <X />
@@ -73,15 +77,16 @@ function Conteudo({ onFechar }: { onFechar: () => void }) {
       </header>
 
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        {!vazia && <Resumo aPagar={aPagar} />}
+        {!semContas && <Resumo aPagar={aPagar} />}
+        <NovaTarefa hoje={aPagar.hoje} />
         <SugestaoFixas hoje={aPagar.hoje} vazia={vazia} />
         {vazia ? (
           <EstadoVazio
             titulo="Nada para conferir"
-            descricao="Ao lançar uma saída, deixe marcado “Lembrar de pagar”. As fixas já vêm marcadas, e a fatura do cartão entra sozinha."
+            descricao="Ao lançar uma saída, deixe marcado “Lembrar de pagar”. As fixas já vêm marcadas, e a fatura do cartão entra sozinha. Tarefas soltas você anota aqui em cima."
           />
         ) : (
-          <Grupos aPagar={aPagar} />
+          <Grupos aPagar={aPagar} semContas={semContas} />
         )}
       </div>
     </>
@@ -111,9 +116,9 @@ function Resumo({ aPagar }: { aPagar: APagar }) {
   )
 }
 
-function Grupos({ aPagar }: { aPagar: APagar }) {
+function Grupos({ aPagar, semContas }: { aPagar: APagar; semContas: boolean }) {
   const { estado } = useFinancas()
-  const { lista, hoje, marcar, marcarTodas } = aPagar
+  const { lista, tarefas, hoje, marcar, marcarTodas } = aPagar
   const variosCaixas = caixasAtivos(estado.caixas).filter((c) => c.tipo !== 'cartao').length >= 2
   const nomes = new Map(estado.caixas.map((c) => [c.id, c.nome]))
   const linha = (c: ContaAPagar) => (
@@ -142,10 +147,11 @@ function Grupos({ aPagar }: { aPagar: APagar }) {
           )}
         </CaixaDestaque>
       )}
+      <GrupoTarefas tarefas={tarefas} hoje={hoje} />
       <Grupo titulo="Atrasadas" contas={lista.atrasadas} linha={linha} />
       <Grupo titulo="Hoje" contas={lista.hoje} linha={linha} />
       <Grupo titulo={proximasTitulo(hoje, lista.proximas)} contas={lista.proximas} linha={linha} />
-      {tudoPago && (
+      {tudoPago && !semContas && (
         <p className="text-sm">
           <strong>Tudo pago</strong> até aqui. Novas contas aparecem quando chegar a vez delas.
         </p>

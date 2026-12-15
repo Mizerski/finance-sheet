@@ -23,10 +23,10 @@ export function nomeDoBackup(hoje: Date): string {
 
 /** O histórico de atividade vai junto: num computador novo, a pessoa continua sabendo o que fez. */
 export function gerarBackup(
-  { caixas, categorias, lancamentos, metas, tags, pastas, atividades }: DadosFinancas,
+  { caixas, categorias, lancamentos, metas, tags, pastas, atividades, tarefas }: DadosFinancas,
   agora: Date,
 ): string {
-  const dados: DadosFinancas = { caixas, categorias, lancamentos, metas, tags, pastas, atividades }
+  const dados: DadosFinancas = { caixas, categorias, lancamentos, metas, tags, pastas, atividades, tarefas }
   return JSON.stringify({ app: APP, versao: VERSAO_DADOS, exportadoEm: paraDataISO(agora), dados }, null, 2)
 }
 
@@ -350,6 +350,7 @@ export function lerBackup(texto: string): Backup {
       tags: atual.tags.map(({ id, nome, cor, evitavel }) => ({ id, nome, cor, evitavel })),
       pastas: atual.pastas.map(({ id, nome, cor }) => ({ id, nome, cor })),
       atividades: atividadesDoBackup(d),
+      tarefas: atual.tarefas,
     },
   }
 }

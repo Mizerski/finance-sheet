@@ -21,6 +21,8 @@ import { analisarRisco, capacidadePorNivel, NIVEL, percentualDoMes } from '@/fea
 import type { Tag } from '@/features/tags/model/tag'
 import { deDataISO, formatarData, formatarMesAno, nomeDoDiaDaSemana, somarDias, type DataISO } from '@/shared/lib/datas'
 import { formatarBRL } from '@/shared/lib/dinheiro'
+import { organizarTarefas, type Tarefa } from '@/features/a-pagar/model/tarefa'
+import { orcamentosDoMes } from '@/features/categorias/utils/orcamento'
 import { listaAPagar, textoAPagar } from './a-pagar'
 import { idsDeAjuste, somar, type Somas } from './somas'
 import { resumirCartao, type ResumoCartao } from '@/features/caixas/utils/cartao'
@@ -33,6 +35,8 @@ export interface EntradaRetrato {
   metas: MetaEconomia[]
   categorias: Categoria[]
   tags: Tag[]
+  /** Tarefas soltas da lista "A pagar"; ausente = nenhuma. */
+  tarefas?: Tarefa[]
   /** Projeção de cada caixa (todos os anos navegáveis), pelo id. */
   porCaixa: Map<string, Projecao[]>
   /** Soma dos caixas que entram no total. */
@@ -144,6 +148,20 @@ export function montarRetrato(e: EntradaRetrato): string {
     )
   }
   partes.push(meses.join('\n'))
+
+  const mesDeHoje = hoje.slice(0, 7)
+  const orcamentos = orcamentosDoMes(dias.filter((d) => d.data.startsWith(mesDeHoje)), e.categorias, hoje)
+  if (orcamentos.length) {
+    const linhas = ['## Orçamento deste mês (limite que a pessoa combinou por categoria; conta o que já saiu e o que ainda está lançado até o fim do mês)']
+    for (const o of orcamentos) {
+      const fim =
+        o.sobraCentavos < 0
+          ? `${o.estado === 'passou' ? 'já passou' : 'vai passar'} ${brl(-o.sobraCentavos)} do limite`
+          : `sobram ${brl(o.sobraCentavos)}`
+      linhas.push(`- ${o.nome}: limite ${brl(o.limiteCentavos)}, já saíram ${brl(o.gastoCentavos)}, ainda vêm ${brl(o.previstoCentavos)}, ${fim}`)
+    }
+    partes.push(linhas.join('\n'))
+  }
 
   const inicioGastos = somarDias(hoje, -(DIAS_DOS_GASTOS - 1))
   const diasDosGastos = dias.filter((d) => d.data >= inicioGastos && d.data <= hoje && d.noCalculo)
@@ -309,6 +327,14 @@ export function montarRetrato(e: EntradaRetrato): string {
   const aPagar = textoAPagar(listaAPagar(e), MAX_A_PAGAR)
   if (aPagar) partes.push(`## A pagar (contas que a pessoa confere como pagas; marcar não muda o saldo)
 ${aPagar}`)
+
+  const tarefas = organizarTarefas(e.tarefas ?? [], hoje).aFazer
+  if (tarefas.length) {
+    const linhas = ['## Tarefas que a pessoa anotou (não são contas e não mudam o saldo)']
+    for (const t of tarefas.slice(0, MAX_A_PAGAR)) linhas.push(`- ${t.texto}${t.data ? ` (para ${data(t.data)}${t.data < hoje ? ', atrasada' : ''})` : ''}`)
+    if (tarefas.length > MAX_A_PAGAR) linhas.push(`- E mais ${tarefas.length - MAX_A_PAGAR}.`)
+    partes.push(linhas.join('\n'))
+  }
 
   const grandes = gastosGrandes(dias, lancamentosNoTotal, hoje)
   if (grandes.itens.length) {

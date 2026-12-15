@@ -21,7 +21,7 @@ export function Indicadores({ resumo, evitaveis, periodo }: IndicadoresProps) {
   const menor = resumo.menorSaldo
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <div className="grid gap-4 @min-[36rem]:grid-cols-2 @min-[56rem]:grid-cols-3 @min-[84rem]:grid-cols-5">
       <CartaoIndicador
         rotulo={`Entradas ${noPeriodo}`}
         tom="azul"

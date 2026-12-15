@@ -6,8 +6,8 @@ import { estadoVazio, financasReducer, type EstadoFinancas } from '../reducer/fi
 export const ARQUIVO_DADOS = 'financas.json'
 
 function soDados(estado: EstadoFinancas): DadosFinancas {
-  const { caixas, categorias, lancamentos, metas, tags, pastas, atividades } = estado
-  return { caixas, categorias, lancamentos, metas, tags, pastas, atividades }
+  const { caixas, categorias, lancamentos, metas, tags, pastas, atividades, tarefas } = estado
+  return { caixas, categorias, lancamentos, metas, tags, pastas, atividades, tarefas }
 }
 
 /**

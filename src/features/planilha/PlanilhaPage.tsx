@@ -81,8 +81,8 @@ export function PlanilhaPage() {
   const { projecoes } = visao
   const { ano, anoAtual, intervalo } = useAno()
   const risco = useRisco()
-  const search = useSearch({ from: '/' })
-  const navigate = useNavigate({ from: '/' })
+  const search = useSearch({ from: '/planilha' })
+  const navigate = useNavigate({ from: '/planilha' })
   const [edicao, setEdicao] = useState<Edicao>({ aberto: false })
   const [exclusao, setExclusao] = useState<VezAberta>({ aberto: false })
   const [extrato, setExtrato] = useState<VezAberta>({ aberto: false })
